@@ -58,7 +58,7 @@ button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
 .btn.on{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);filter:brightness(1.12)}
 .sheet{position:absolute;inset:0;display:grid;place-items:center;background:rgb(31 36 51/.45);padding:16px}
 .card{width:min(360px,100%);background:var(--cream);border:5px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:24px;display:grid;gap:12px;text-align:center}
-.card p{margin:0}
+.card p{margin:0}#snag{font-size:12px;opacity:.7;overflow-wrap:anywhere}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}
 dl div{background:#d9efc0;border-radius:14px;padding:10px}
 dt{font-size:14px}dd{margin:0;font-size:28px;line-height:1.1}
@@ -143,6 +143,7 @@ nav{gap:9px}nav button,nav button.main{min-height:50px;padding:7px 16px}nav butt
   <div><h1>Dead Weight</h1><p>Two climbers. One rope. No checkpoints.</p></div>
   <nav>
     <button id="gone" class="toast" hidden>Your friend left the climb.</button>
+    <button id="contF" class="main" hidden>Keep climbing together</button>
     <button id="friend" class="main">Climb with a friend</button>
     <button id="cont" hidden>Keep climbing</button>
     <button id="solo">Climb with a bot</button>
@@ -175,7 +176,7 @@ nav{gap:9px}nav button,nav button.main{min-height:50px;padding:7px 16px}nav butt
 
 <section id="pause" class="sheet" hidden>
   <div class="card"><h2>Hanging around</h2>
-    <button id="resume" class="main">Keep climbing</button><button id="restart">Start over</button><button id="sound">Sound: on</button><button id="teach">Tutorial: on</button><button id="full">Full screen</button><button id="quit">Main menu</button></div>
+    <button id="resume" class="main">Keep climbing</button><button id="restart">Start over</button><button id="sound">Sound: on</button><button id="teach">Tutorial: on</button><button id="full">Full screen</button><button id="quit">Main menu</button><p id="snag" hidden></p></div>
 </section>
 
 <section id="end" class="sheet" hidden>
@@ -1696,7 +1697,7 @@ const TUTOR = (() => {
     if (up && p.on === CAMP && sim.shopAt(S, me) && !p.gear && !p.bag.length && !o.seen.has('shop')) return once('shop', o.how === 'touch' ? 'A shop! Tap Shop to spend your coins. There’s one at every camp.' : 'A shop! Press E to spend your coins. There’s one at every camp.');
     const item = p.bag.length && !o.seen.has('bag') && up && SHOP.find(g => g.id === p.bag[0]); // the first thing in your pockets
     if (item) return once('bag', `${item.name}: ${item.text} ` + (o.how === 'touch' ? 'Tap the round button to use it.' : `Press ${o.how === 'duo' && me ? 8 : 1} to use it.`));
-    if (up && p.on >= CAMP) { // the first time you meet something new
+    if (up && p.on >= CAMP && p.on < LV.plats.length) { // the first time you meet something new. A plank from your pocket has a number past the end of the list
       const k = p.on, next = kids[k] || [], ids = [LV.plats[k].ice ? 'ice' : '', ...haz[k]]; for (const n of next) { const P = LV.plats[n]; ids.push(P.link === 'swing' ? 'swing' : P.link === 'vent' ? 'vent' : /^(car|hoist|lift|cloud)$/.test(P.kind) ? P.kind : P.kind === 'crumble' && P.ice ? 'thin' : '', ...haz[n]); }
       for (const id of ids) if (id && !o.seen.has(id)) return once(id, NEW[id], /goat|thorn|ball/.test(id) ? ['jump'] : /ice|bird/.test(id) ? ['grab'] : id === 'swing' ? ['jump', 'grab'] : []);
     }
@@ -1734,13 +1735,13 @@ const BOT = (() => {
   // ---------- one planned move ----------
   // g: { b: ledge to reach, n: ticks so far, cut: let go of jump at this speed, aim: where to land, drop / off: ways down, rel: leave the swing }
   function drive(S, i, g) {
-    const p = S.p[i], I = none(), n = g.n++; let B = sim.plat(S, g.b); const R = LV.plats[g.b];
+    const p = S.p[i], I = none(), n = g.n++; let B = sim.plat(S, g.b); const R = sim.def(g.b); // sim.def also knows planks out of a pocket, which aren't on the mountain's own list
     if (sim.stood(p)) {
       const d = Math.sign(clamp(p.x, B.x0 + 0.3, B.x1 - 0.3) - p.x);
       if (g.drop) { I.y = -1; I.jump = !p.pj; } else if (g.off) I.x = g.off; else { I.jump = !p.pj; I.x = g.sw !== undefined ? Math.sign(LV.swings[g.sw].x - p.x) : g.vine !== undefined ? 0 : d; }
       return I;
     }
-    if (p.last === g.b && R.kind === 'shroom') { g.b = step(g.b, g.dest > g.b ? g.dest : up[g.b]); B = sim.plat(S, g.b); }
+    if (p.last === g.b && R.kind === 'shroom' && up[g.b] >= 0) { g.b = step(g.b, g.dest > g.b ? g.dest : up[g.b]); B = sim.plat(S, g.b); }
     if (p.mode === 'lip') { I.grab = true; I.y = 1; return I; }
     if (p.mode === 'vine') { const V = LV.vines[p.vine]; I.grab = true; I.y = 1; I.x = p.y + 0.5 > V.y1 - 0.3 ? Math.sign(B.x0 + B.x1 - V.x0 - V.x1) : 0; return I; }
     if (p.mode === 'swing') { I.grab = true; const d = Math.sign(B.x0 + B.x1 - 2 * p.x); if (g.rel) { I.jump = !p.pj; I.x = d; } else if (p.y < B.y - 1.2) I.y = 1; return I; }
@@ -1960,8 +1961,11 @@ const ART = (() => {
 
   function sprite(w, h, ppm, draw) {
     const c = document.createElement('canvas'); c.width = Math.ceil(w * ppm); c.height = Math.ceil(h * ppm);
-    const g = c.getContext('2d'); g.scale(ppm, ppm); g.lineJoin = g.lineCap = 'round'; draw(g); c.w = w; c.h = h; return c;
+    const g = c.getContext('2d') || (purge(), c.getContext('2d')); c.w = w; c.h = h; if (!g) return c; // a phone can run out of room for pictures: throw out the old ones and try once more
+    g.scale(ppm, ppm); g.lineJoin = g.lineCap = 'round'; draw(g); return c;
   }
+  const free = c => { if (c) c.width = c.height = 0; }; // hands the memory back at once instead of whenever the phone gets round to it
+  function purge() { if (!S9) return; for (const o of [S9.rock, S9.plats]) for (const k in o) { free(o[k]); delete o[k]; } }
   function blob(g, pts) { // smooth closed curve through points
     const n = pts.length, m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     g.beginPath(); let s = m(pts[n - 1], pts[0]); g.moveTo(...s);
@@ -2340,7 +2344,7 @@ const ART = (() => {
   // ---------- scene ----------
   let chunkPPM = 0;
   function sizeFor(ppm) { // re-cut the rock face when the zoom level really changes
-    const want = clamp(Math.ceil(ppm / 16) * 16, 32, 80); if (want !== chunkPPM) { chunkPPM = want; S9.rock = {}; }
+    const want = clamp(Math.ceil(ppm / 16) * 16, 32, 80); if (want !== chunkPPM) { chunkPPM = want; for (const k in S9.rock) free(S9.rock[k]); S9.rock = {}; }
   }
   function tile(g, img, cam, k, vw, vh) {
     const ox = cam.x * (1 - k), oy = cam.y * (1 - k);
@@ -2364,7 +2368,7 @@ const ART = (() => {
       const k = cx + '_' + cy, now = cx >= n0 && cx <= n1 && cy >= m0 && cy <= m1; let c = S9.rock[k]; if (!c && (now || spare-- > 0)) c = S9.rock[k] = rockChunk(cx, cy, chunkPPM);
       if (now && c) g.drawImage(c, cx * CH, -(cy + 1) * CH, CH + 0.012, CH + 0.012);
     }
-    if (++lastCut % 40 === 0) { for (const k in S9.rock) { const [x, y] = k.split('_').map(Number); if (x < n0 - 2 || x > n1 + 2 || y < m0 - 2 || y > m1 + 2) delete S9.rock[k]; } for (const k in S9.plats) if (Math.abs(LV.plats[k].y - cam.y) > 26) delete S9.plats[k]; }
+    if (++lastCut % 40 === 0) { for (const k in S9.rock) { const [x, y] = k.split('_').map(Number); if (x < n0 - 2 || x > n1 + 2 || y < m0 - 2 || y > m1 + 2) { free(S9.rock[k]); delete S9.rock[k]; } } for (const k in S9.plats) if (Math.abs(LV.plats[k].y - cam.y) > 26) { free(S9.plats[k]); delete S9.plats[k]; } }
     // light through the trees
     const ray = lerp(LOOK[ZN[za]].ray, LOOK[ZN[zb]].ray, zt); g.fillStyle = `rgba(255,246,190,${ray})`;
     if (ray > 0.01) for (const [a, w] of [[0.1, 0.12], [0.42, 0.2], [0.82, 0.1]]) { const x = L + a * vw; g.beginPath(); g.moveTo(x + 2.4, -top); g.lineTo(x + 2.4 + w * vw, -top); g.lineTo(x - 1.5 + w * vw * 1.8, -bot); g.lineTo(x - 1.5 - w * vw * 0.4, -bot); g.fill(); }
@@ -2738,7 +2742,7 @@ const SYNC = (() => {
       else for (const p of pend) sim.step(g.S, [theirs, p.I]);
       return ev;
     };
-    g.fresh = () => { id = 0; pend = []; seq = 0; }; // a new connection counts from the start again
+    g.fresh = () => { id = 0; pend = []; }; // the host may count its pictures from one again. Ours keep counting up, or the host would take new inputs for old ones
     g.tick = I => {
       if (!g.live) return [];
       if (g.cd > 0) { g.cd = Math.max(0.001, g.cd - sim.DT); return []; }
@@ -2766,88 +2770,106 @@ const NET = (() => {
   const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...RELAY];
   const OPTS = () => window.CLIMB_PEER || { config: { iceServers: ICE } };
   const BLOCKED = 'Your two networks are refusing to connect. Still trying. If either of you has a VPN on, turn it off, or switch between Wi-Fi and mobile data.';
-  const V = 5, PRE = 'dead-weight-climb-';
+  const OLD = 'You two have different versions of the game. Both refresh the page.';
+  const V = 6, SAVES = 5, PRE = 'dead-weight-climb-'; // V: both phones must match. SAVES: raise it only when an old saved climb would no longer make sense
   const hash = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
-  const BUILD = V + '-' + hash(JSON.stringify(LEVEL));
+  const LEVELS = hash(JSON.stringify(LEVEL)), BUILD = V + '-' + LEVELS, SAVE = SAVES + '-' + LEVELS;
   const can = () => typeof Peer !== 'undefined' && 'RTCPeerConnection' in window;
   const code = () => { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; return [...crypto.getRandomValues(new Uint8Array(10))].map(n => a[n % a.length]).join(''); };
   const store = (s, k, v) => { try { if (v === undefined) return JSON.parse(s.getItem(k)); if (v === null) s.removeItem(k); else s.setItem(k, JSON.stringify(v)); } catch { return null; } };
   const who = (() => { let w = store(localStorage, 'climb-who'); if (!w) store(localStorage, 'climb-who', w = code()); return w; })();
 
-  /* on: step(name) for lobby progress, note(text), up(first), down(), msg(m), gone() */
+  /* on: step(name) for lobby progress, note(text), up(first), down(), msg(m), bye(), gone(): nobody is hosting, moved(): we opened our own climb in another tab */
   function link(role, room, on) {
-    const L = { role, room, up: false, rtt: 0, shaky: false, dead: false };
-    let peer, conn, heard = 0, seat = null, tries = 0, missing = 0, made = 0, opened = false, timers = [], pings = [], ready = false;
+    const L = { role, room, up: false, rtt: 0, shaky: false, dead: false }, now = () => performance.now();
+    let peer = null, conn = null, heard = 0, seat = null, fails = 0, opened = false, timers = [], pings = [], ready = false;
+    let miss = 0, hold = 0, asked = 0, rang = -1e5, dialled = 0, stale = false, g = 2; // hold: do nothing before this. asked: when we last got a line to the server. rang: when a call last came in
+    const GAPS = [4000, 6000, 10000, 15000, 25000, 40000, 60000]; // how long a host waits for a call before it asks for a new line, each time a bit longer
     const later = (f, ms) => { const t = setTimeout(() => { if (!L.dead) f(); }, ms); timers.push(t); return t; };
-    const raw = (c, m) => { try { if (c && c.open) c.send(m); } catch { } };
+    const raw = (c, m) => { try { if (c && c.open) c.send(m); } catch { } }, hangUp = c => { try { c?.close(); } catch { } };
     const lag = window.CLIMB_LAG; // test hook: pretend the network is slow
     L.send = m => { if (!lag) return raw(conn, m); const c = conn, s = JSON.stringify(m); setTimeout(() => raw(c, JSON.parse(s)), lag[0] + Math.random() * lag[1]); };
 
-    function openPeer() {
-      if (L.dead) return; try { peer?.destroy(); } catch { }
-      peer = role === 'host' ? new Peer(PRE + room, OPTS()) : new Peer(OPTS());
-      const mine = peer;
-      peer.on('open', () => { if (mine !== peer) return; tries = 0; if (role === 'host') { if (!L.up) { on.step('waiting'); on.note(''); } } else dial(); });
-      peer.on('connection', c => { if (mine !== peer || role !== 'host') return; greet(c); later(() => { if (!L.up && !c.open) on.note(BLOCKED); }, 9000); });
-      peer.on('disconnected', () => { if (mine === peer && !L.dead) later(() => { if (mine === peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch { openPeer(); } }, 1500); });
+    function openPeer() { // a fresh line to the matchmaking server. This ends any call in progress
+      if (L.dead) return; const old = peer; peer = conn = null; try { old?.destroy(); } catch { } asked = now(); stale = false; fails++;
+      const mine = peer = role === 'host' ? new Peer(PRE + room, { ...OPTS(), token: who + room }) : new Peer(OPTS()); // the same token every time, so a host who reloads gets the room back at once
+      peer.on('open', () => { if (mine !== peer) return; fails = 0; if (role === 'host') { if (!L.up) { on.step('waiting'); on.note(''); } } else tend(); });
+      peer.on('connection', c => { if (mine !== peer || role !== 'host') return; rang = now(); greet(c); later(() => { if (!L.up && !c.open) on.note(BLOCKED); }, 9000); });
+      peer.on('disconnected', () => { if (mine === peer) hold = Math.max(hold, now() + 1500); });
       peer.on('error', e => {
-        if (mine !== peer || L.dead) return;
-        if (e.type === 'peer-unavailable') { missing++; on.note('Your friend’s game isn’t open yet. Ask them to open it and keep it on screen.'); if (missing >= 1) on.gone?.(); if (!L.up) later(dial, 2000); return; }
-        if (e.type === 'webrtc') return;
-        if (!L.up) on.note(e.type === 'unavailable-id' ? 'Reopening your climb…' : 'Trouble reaching the matchmaking server. Trying again…');
-        if (peer.destroyed || (e.type === 'unavailable-id' && !L.up)) later(openPeer, Math.min(8000, 1500 * ++tries));
+        if (mine !== peer || L.dead || e.type === 'webrtc') return;
+        if (e.type === 'peer-unavailable') { if (L.up) return; hangUp(conn); conn = null; hold = now() + Math.min(5000, 1500 + 250 * miss++); on.note('Your friend’s game isn’t open. Ask them to open it and keep it on screen.'); on.gone(); return; }
+        if (!L.up) { on.note(e.type === 'unavailable-id' ? 'Reopening your climb…' : 'Trouble reaching the matchmaking server. Trying again…'); hold = now() + Math.min(8000, 1500 * Math.max(1, fails)); }
       });
     }
-    function dial() { // guest: call the host until someone answers
-      if (L.up || L.dead || !peer || peer.destroyed) return; if (peer.disconnected) { try { peer.reconnect(); } catch { } later(dial, 2000); return; }
-      try { conn?.close(); } catch { }
-      const c = conn = peer.connect(PRE + room, { reliable: false, serialization: 'json' }); if (!c) { later(dial, 2000); return; }
-      const at = ++made; hook(c);
-      c.on('open', () => { if (c === conn) raw(c, { k: 'hi', v: BUILD, who }); });
-      later(() => { if (at !== made || L.up) return; if (!missing) on.note(BLOCKED); missing = 0; dial(); }, 9000);
+    function renew() { // a line can go dead without a sound, so now and then a host asks for a new one. This leaves calls alone
+      if (role !== 'host' || !peer || peer.destroyed) return openPeer();
+      asked = now(); try { if (!peer.disconnected) peer.disconnect(); peer.reconnect(); } catch { openPeer(); } hold = 0;
     }
+    // Twice a second: are we together? If not, do the next sensible thing. Nothing here waits for a signal that might never come.
+    function tend() {
+      if (L.dead || document.hidden) return; const t = now(); // a hidden tab stays out of it, or it would take the seat from the one being played in
+      if (L.up) { ping(); if (t - heard > 6000) drop(); else if (role === 'host' && peer?.disconnected && t > hold) renew(); return; }
+      if (t < hold) return; if (!peer || peer.destroyed) return openPeer();
+      if (role === 'host') { if (peer.disconnected || t - asked > GAPS[g] && t - rang > 10000) { g = Math.min(g + 1, GAPS.length - 1); renew(); } return; }
+      if (stale || peer.disconnected || !peer.open && t - asked > Math.min(20000, 5000 + 3000 * fails)) return openPeer();
+      if (conn?.open) knock(); if (!peer.open) return; if (!conn) return dial();
+      if (!conn.peerConnection?.remoteDescription) { if (t - dialled > 5000) { on.gone(); openPeer(); } } // nobody picked up, and nobody said the host is missing: a line must be dead somewhere
+      else if (t - dialled > 10000) { on.note(BLOCKED); dial(); }
+    }
+    function dial() { // guest: call the host
+      hangUp(conn); dialled = now(); const c = conn = peer.connect(PRE + room, { reliable: false, serialization: 'json' }); if (!c) { conn = null; hold = now() + 2000; return; }
+      hook(c); c.on('open', () => { if (c === conn) knock(); });
+    }
+    const knock = () => raw(conn, { k: 'hi', v: BUILD, who });
     function greet(c) { // host: first friend gets the seat; the same friend can always come back to it
       c.on('data', m => {
         if (m?.k !== 'hi' || c === conn) return;
-        if (seat && seat !== m.who && L.up) { raw(c, { k: 'full' }); setTimeout(() => c.close(), 500); return; }
-        if (m.v !== BUILD) { raw(c, { k: 'old' }); on.note('You two have different versions of the game. Both refresh the page.'); return; }
-        const was = conn; conn = c; seat = m.who; if (was) { L.up = false; try { was.close(); } catch { } }
+        if (m.who === who && document.hidden) { on.moved(); raw(c, { k: 'yours' }); return; } // that's us, in a newer tab: hand the climb over
+        if (seat && seat !== m.who && L.up) { raw(c, { k: 'full' }); setTimeout(() => hangUp(c), 500); return; }
+        if (m.v !== BUILD) { raw(c, { k: 'old' }); on.note(OLD); return; }
+        const was = conn; conn = c; seat = m.who; L.up = false; hangUp(was);
         hook(c); raw(c, { k: 'hi', v: BUILD }); linked();
       });
     }
     function hook(c) {
-      c.on('data', m => { if (c !== conn || !m) return; heard = performance.now(); take(m); });
-      c.on('close', () => { if (c === conn && L.up) drop(); });
-      c.on('error', () => { });
+      c.on('data', m => { if (c !== conn || !m) return; heard = now(); take(m); });
+      c.on('close', () => { if (c !== conn) return; if (L.up) drop(); else { conn = null; hold = Math.max(hold, now() + 1000); } });
+      c.on('error', e => { if (c === conn && !L.up && e?.type === 'negotiation-failed') on.note(BLOCKED); });
     }
-    function linked() { heard = performance.now(); pings = []; ready = false; missing = 0; on.note(''); on.step('testing'); L.up = true; for (let i = 0; i < 10; i++) later(ping, 60 + i * 70); }
-    const ping = () => L.send({ k: 'p', t: performance.now() });
+    function linked() { heard = now(); miss = 0; pings = []; ready = false; on.note(''); on.step('testing'); L.up = true; for (let i = 0; i < 10; i++) later(ping, 60 + i * 70); }
+    const ping = () => L.send({ k: 'p', t: now() });
     function take(m) {
       if (m.k === 'p') return L.send({ k: 'q', t: m.t });
       if (m.k === 'q') {
-        const r = performance.now() - m.t; pings.push(r); if (pings.length > 12) pings.shift();
+        const r = now() - m.t; pings.push(r); if (pings.length > 12) pings.shift();
         L.rtt = [...pings].sort((a, b) => a - b)[pings.length >> 1]; L.shaky = L.rtt > 260 || Math.max(...pings) > 600;
         if (!ready && pings.length >= 6) { ready = true; const first = !opened; opened = true; on.up(first); }
         return;
       }
-      if (m.k === 'hi' && role === 'guest' && !L.up) return linked();
-      if (m.k === 'full') { on.note('Someone else is already on this rope.'); L.close(); return; }
-      if (m.k === 'old') { on.note('You two have different versions of the game. Both refresh the page.'); return; }
-      if (m.k === 'bye') { on.bye?.(); return; }
+      if (role === 'guest' && !L.up) {
+        const wait = (t, ms) => { on.note(t); hangUp(conn); conn = null; hold = now() + ms; };
+        if (m.k === 'hi') return linked();
+        if (m.k === 'yours') { hangUp(conn); conn = null; hold = now() + 1500; on.gone(); return; }
+        if (m.k === 'full') return wait('Someone else is already on this rope. If that’s you in another tab, close that one.', 4000);
+        if (m.k === 'old') return wait(OLD, 5000);
+      }
+      if (m.k === 'hi') { if (role === 'host') raw(conn, { k: 'hi', v: BUILD }); return; } // they didn't hear us the first time
+      if (m.k === 'bye') { on.bye(); return; }
       on.msg(m);
     }
-    function drop() { if (!L.up) return; L.up = false; ready = false; on.down(); if (role === 'guest') later(dial, 400); }
-    L.fresh = () => ready && performance.now() - heard < 1500;
-    timers.push(setInterval(() => {
-      if (L.dead || document.hidden) return; if (L.up) { ping(); if (performance.now() - heard > 6000) drop(); }
-      else if (role === 'host' && peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch { }
-    }, 500));
-    L.wake = () => { heard = Math.max(heard, performance.now() - 1000); if (peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch { } };
-    L.close = say => { if (L.dead) return; if (say) raw(conn, { k: 'bye' }); L.dead = true; L.up = false; timers.forEach(clearInterval); setTimeout(() => { try { peer?.destroy(); } catch { } }, say ? 300 : 0); };
+    function drop() { // lost them. Hang up for real, so the other phone notices too instead of believing all is well
+      if (!L.up) return; L.up = ready = false; const c = conn; conn = null; hangUp(c); g = 0; asked = now(); hold = now() + 300; on.down();
+    }
+    L.drop = drop; L.fresh = () => ready && now() - heard < 1500;
+    timers.push(setInterval(tend, 500));
+    L.wake = () => { heard = Math.max(heard, now() - 2500); hold = miss = g = 0; if (role === 'host') renew(); else stale = true; tend(); }; // back from sleep, or back online: old lines are not to be trusted
+    addEventListener('online', L.wake);
+    L.close = say => { if (L.dead) return; if (say) raw(conn, { k: 'bye' }); L.dead = true; L.up = false; removeEventListener('online', L.wake); timers.forEach(clearInterval); setTimeout(() => { try { peer?.destroy(); } catch { } }, 300); };
     on.step('opening'); openPeer();
     return L;
   }
-  return { can, code, link, store, BUILD };
+  return { can, code, link, store, BUILD, SAVE };
 })();
 </script>
 <script>
@@ -2932,11 +2954,13 @@ const NET = (() => {
   function pose() { me = 0;  // title picture: one hanging on, one dangling
     reset(); const [a, b] = S.p; Object.assign(a, { x: 34.9, y: 4.3 - SIM.HAND, mode: 'lip', lip: 3, on: 3, last: 3, face: -1 }); Object.assign(b, { x: 33.9, y: 0.9, mode: 'air', dang: 0.2, vx: -3, last: 0 }); S.len = 2.4;
     old = S.p.map(p => ({ x: p.x, y: p.y })); mode = 'title'; show('title');
-    const k = kept(); $('cont').hidden = !k; if (k) $('cont').textContent = `Keep climbing (${k.S.p[0].mark} m)`; $('solo').textContent = k && !k.duo ? 'New climb with a bot' : 'Climb with a bot';
+    const k = kept(); $('cont').hidden = !k; if (k) $('cont').textContent = `Keep climbing ${k.duo ? 'on one keyboard' : 'with the bot'} (${k.S.p[0].mark}\u00a0m)`; $('solo').textContent = k && !k.duo ? 'New climb with a bot' : 'Climb with a bot';
+    const f = hosted(); $('contF').hidden = !f; $('friend').classList.toggle('main', !f); $('friend').textContent = f ? 'New climb with a friend' : 'Climb with a friend'; if (f) $('contF').textContent = `Keep climbing together (${f.S.p[0].mark}\u00a0m)`;
   }
   // a long climb is kept on this phone, so closing the page doesn't throw it away
-  const kept = () => { const k = disk('climb-solo'); return k?.v === NET.BUILD && k.S?.p?.[0].best > 1 && !k.S.done ? k : null; };
-  const keep = () => { lastKeep = clock; if (!net && (mode === 'play' || mode === 'pause')) disk('climb-solo', { v: NET.BUILD, S, duo, start }); };
+  const kept = () => { const k = disk('climb-solo'); return k?.v === NET.SAVE && k.S?.p?.[0].best > 1 && !k.S.done ? k : null; };
+  const hosted = () => { const k = canNet && disk('climb-host'); return k && k.v === NET.SAVE && k.S?.p?.[0].best > 1 && !k.S.done ? k : null; }; // the last climb with a friend, if it was started on this phone
+  const keep = () => { lastKeep = clock; if (!net && (mode === 'play' || mode === 'pause') && (S.p[0].best > 1 || !kept())) disk('climb-solo', { v: NET.SAVE, S, duo, start }); }; // a new climb only replaces the kept one once it has left the ground, so a wrong tap in the menu costs nothing
   function carryOn(k) { play(k.duo); reset(k.S); start = k.start; cam.snap = true; }
   const txt = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
   const show = id => { document.activeElement?.blur?.(); for (const s of ['title', 'pause', 'end', 'lobby', 'wait']) $(s).hidden = s !== id; if (id) shut(); $('hud').hidden = $('gauge').hidden = id === 'title' || id === 'lobby'; if (id) hint(null); $('ready').hidden = true; $('restart').hidden = !!net; document.body.classList.toggle('playing', !id); };
@@ -2958,7 +2982,8 @@ const NET = (() => {
   let bagWas = '', shopWas = '', shelf = 'gear';
   const good = id => GOODS.find(g => g.id === id), price = (g, s) => SIM.price(g, s);
   const ask = (i, code) => { acts[i] = ((S.p[i].an + 1) % 250 + 1) << 8 | code; }; // the climb takes each new request once
-  function use(i, slot) { if (mode === 'play' && S.p[i].bag[slot]) ask(i, 100 + slot); }
+  const used = [-9, -9]; // things slide over when you use one, so a hasty second tap must not use the next thing too
+  function use(i, slot) { if (mode !== 'play' || !S.p[i].bag[slot] || clock - used[i] < 0.5) return; used[i] = clock; ask(i, 100 + slot); }
   function visit(i) { if (mode !== 'play' || !SIM.shopAt(S, i)) return; store = { i, s: SIM.shopAt(S, i) }; ptr.clear(); keys.clear(); sync(); shelf = 'gear'; seen.add('shop'); tip = null; hint(null); $('shop').hidden = false; document.body.classList.add('shopping'); txt('shopT', store.s.hermit ? 'The hermit’s cave' : 'Billy’s'); shopWas = ''; stock(); $('goods').scrollTop = 0; tone(660, 990, 0.12, 'triangle', 0.1); }
   function shut() { if (!store) return; store = null; $('shop').hidden = true; document.body.classList.remove('shopping'); document.activeElement?.blur?.(); }
   const SAY = { gear: 'Gear lasts for the whole climb.', item: 'Items work once. Your pockets hold three things.', prank: 'Pranks work once, on your partner. Use with care.' };
@@ -3032,12 +3057,12 @@ const NET = (() => {
     else if (mode === 'play') {
       if (duo) I = [read(KEY.one), read(KEY.two)];
       else if (net) I[me] = touch ? { ...pad } : read(KEY.solo);
-      else { const k = read(KEY.solo); I = [touch ? { ...pad } : k, BOT.think(S, 1, bot)]; botShops(); }
+      else { const k = read(KEY.solo); I = [touch ? { ...pad } : k, safe(BOT.think, S, 1, bot) || (bot = BOT.make(), BOT.none())]; safe(botShops); }
       if (store) { if (!SIM.shopAt(S, store.i)) shut(); else { I[store.i] = { x: 0, y: 0, jump: false, grab: true }; stock(); } } // hold on tight while you browse
       for (const i of net ? [me] : [0, 1]) if (acts[i]) I[i] = { ...I[i], act: acts[i] };
     }
     S.p.forEach((p, i) => { old[i].x = p.x; old[i].y = p.y; });
-    const ev = net && mode !== 'title' ? net.tick(I[me]) : SIM.step(S, I); if (mode === 'title') S.len = 2.4; ev.forEach(happen); if (mode === 'play') near();
+    const ev = net && mode !== 'title' ? net.tick(I[me]) : SIM.step(S, I); if (mode === 'title') S.len = 2.4; for (const e of ev) safe(happen, e); if (mode === 'play') safe(near);
     S.p.forEach((p, i) => { const v = view[i]; v.sv += (1 - v.sq) * 5.5 - v.sv * 0.24; v.sq = clamp(v.sq + v.sv * SIM.DT, 0.55, 1.4); v.walk += Math.abs(p.vx) * 0.062 * Math.sign(p.vx || 1); v.climb = I[i].y > 0.5; const q = S.p[1 - i]; v.tilt = lerp(v.tilt, p.dang > 0.05 ? clamp(Math.atan2(q.x - p.x, Math.max(0.3, q.y - p.y)), -1.2, 1.2) : 0, 0.25); });
     fx.sv += -fx.shroom * 6 - fx.sv * 0.2; fx.shroom = clamp(fx.shroom + fx.sv * SIM.DT, -0.6, 1);
     const load = S.p.some(p => p.dang > 0.05); fx.heat = lerp(fx.heat, load ? 0.75 : S.taut ? 0.4 : 0, 0.12);
@@ -3051,18 +3076,19 @@ const NET = (() => {
     }
     for (const b of bits) { b.t += SIM.DT; b.x += b.vx * SIM.DT; b.y += b.vy * SIM.DT; b.vy -= b.g * SIM.DT; } bits = bits.filter(b => b.t < b.l);
     for (const b of pops) { b.t += SIM.DT; b.y += 0.9 * SIM.DT; } pops = pops.filter(b => b.t < 1.1);
-    if (mode === 'play') {
-      const who = duo && S.p[1].y < S.p[0].y ? 1 : me, my = S.p[who], how = duo ? 'duo' : touch ? 'touch' : 'keys', nb = net?.banner(); // two on one keyboard: talk to whoever is lower
-      const n = TUTOR.now(S, who, { how, teach: teach || duo && !disk('climb-learned'), seen });
-      if (n?.id !== tip?.id) { if (tip && tipT < (tip.once ? 3.5 : 0.35) && !/^(catch|wind)$/.test(n?.id)) tipT += SIM.DT; else { if (tip?.once && tipT > 1.5) seen.add(tip.id); tip = n; tipT = 0; } } else { tip = n; tipT += SIM.DT; }
-      if (tip?.once && tipT > 7) { seen.add(tip.id); tip = null; }
-      const urgent = tip && /^(catch|wind)$/.test(tip.id); hint(store ? null : nb && !urgent ? { text: tip?.n ? tip.text : nb, n: tip?.n, press: tip?.press } : tip);
-      const h = S.p[me].best; if (h > zoneMax && SIM.stood(S.p[me])) {
-        const z = [...LEVEL.zones].reverse().find(z => z.y > zoneMax && z.y <= h);
-        if (z) { banner(z.name, z.y + ' m'); [392, 523, 659].forEach((f, i) => tone(f, f, 0.3, 'triangle', 0.1, i * 0.1)); }
-        else if (zoneMax < 30 && h >= 30) { if (teach) { teach = false; disk('climb-learned', true); teachLabel(); banner('You know the ropes', `${LEVEL.top - 30} m to go`); } else banner('First camp', `${LEVEL.top - 30} m to go`); }
-        zoneMax = h;
-      }
+    if (mode === 'play') safe(coach);
+  }
+  function coach() { // hints, and the banners for new heights
+    const who = duo && S.p[1].y < S.p[0].y ? 1 : me, my = S.p[who], how = duo ? 'duo' : touch ? 'touch' : 'keys', nb = net?.banner(); // two on one keyboard: talk to whoever is lower
+    const n = TUTOR.now(S, who, { how, teach: teach || duo && !disk('climb-learned'), seen });
+    if (n?.id !== tip?.id) { if (tip && tipT < (tip.once ? 3.5 : 0.35) && !/^(catch|wind)$/.test(n?.id)) tipT += SIM.DT; else { if (tip?.once && tipT > 1.5) seen.add(tip.id); tip = n; tipT = 0; } } else { tip = n; tipT += SIM.DT; }
+    if (tip?.once && tipT > 7) { seen.add(tip.id); tip = null; }
+    const urgent = tip && /^(catch|wind)$/.test(tip.id); hint(store ? null : nb && !urgent ? { text: tip?.n ? tip.text : nb, n: tip?.n, press: tip?.press } : tip);
+    const h = S.p[me].best; if (h > zoneMax && SIM.stood(S.p[me])) {
+      const z = [...LEVEL.zones].reverse().find(z => z.y > zoneMax && z.y <= h);
+      if (z) { banner(z.name, z.y + ' m'); [392, 523, 659].forEach((f, i) => tone(f, f, 0.3, 'triangle', 0.1, i * 0.1)); }
+      else if (zoneMax < 30 && h >= 30) { if (teach) { teach = false; disk('climb-learned', true); teachLabel(); banner('You know the ropes', `${LEVEL.top - 30} m to go`); } else banner('First camp', `${LEVEL.top - 30} m to go`); }
+      zoneMax = h;
     }
   }
 
@@ -3116,12 +3142,19 @@ const NET = (() => {
     const h = Math.max(0, Math.floor(S.p[me].y + 0.05)), s = [h, S.p[0].coins, S.p[1].coins, Math.round(S.p[0].y), Math.round(S.p[1].y)].join(); if (s === shown) return; shown = s;
     $('alt').textContent = h + ' m'; $('c0').textContent = S.p[0].coins; $('c1').textContent = S.p[1].coins; S.p.forEach((p, i) => { $('g' + i).style.bottom = clamp(p.y / LEVEL.top, 0, 1) * 100 + '%'; });
   }
+  // One bad moment must never stop a climb. Every part may fail on its own, the next frame is always booked first, and the pause screen says what went wrong
+  const told = new Set();
+  function safe(f, ...a) { try { return f(...a); } catch (e) { oops(e); } }
+  function oops(e) { const s = String(e?.message || e), at = /(?:at )?([\w.]+)[^\n]*?:(\d+):\d+/.exec(String(e?.stack || '').split('\n').slice(/^\w*Error/.test(e?.stack) ? 1 : 0).join('\n')), k = s + (at ? ` (${at[1]}, ${at[2]})` : ''); if (told.has(k) || told.size > 9) return; told.add(k); $('snag').hidden = false; $('snag').textContent = 'Glitch report: ' + k; setTimeout(() => { throw e; }); }
   function frame(now) {
+    requestAnimationFrame(frame);
     const dt = Math.min(0.1, (now - prev) / 1000 || 0); prev = now;
-    if (mode !== 'pause') { clock += dt; acc += dt; let n = 0; while (acc >= SIM.DT && n++ < 8) { tick(); acc -= SIM.DT; } if (n >= 8) acc = 0; }
-    draw(dt); hud(); net?.frame(); if (mode === 'play' && !net && clock - lastKeep > 2) keep(); requestAnimationFrame(frame);
+    if (mode !== 'pause') { clock += dt; acc += dt; let n = 0; while (acc >= SIM.DT && n++ < 8) { acc -= SIM.DT; safe(tick); } if (n >= 8) acc = 0; }
+    try { draw(dt); } catch (e) { oops(e); cv.width = W; } // setting the width also clears up a half-finished drawing
+    safe(hud); if (net) safe(net.frame); if (mode === 'play' && !net && clock - lastKeep > 2) safe(keep);
   }
   document.addEventListener('visibilitychange', () => { if (net) net.hidden(document.hidden); else if (document.hidden) { keep(); pause(); } });
+  addEventListener('pagehide', () => { if (net) net.save(); else keep(); }); // closing or reloading the page never costs more than this very moment
 
   // ---------- menus ----------
   $('solo').onclick = () => play(false); $('cont').onclick = () => { const k = kept(); if (k) carryOn(k); }; $('duo').onclick = () => play(true); $('again').onclick = () => net ? net.ready() : play(duo);
@@ -3141,9 +3174,10 @@ const NET = (() => {
   document.body.classList.toggle('web', canNet);
   function together(role, room, saved) {
     wake(); duo = false; me = role === 'host' ? 0 : 1;
-    let game, epoch = -1, held = { me: false, them: false }, deaf = false, theirDeaf = false, set = { me: false, them: false }, started = false, left = false, lock, lastSave = 0, lastFlag = 0, flagN = Date.now(), flagSeen = 0;
+    let game, epoch = -1, held = { me: false, them: false }, deaf = false, theirDeaf = false, set = { me: false, them: false }, started = false, left = false, theyLeft = false, word = '', alive = 0, lost = 0, lock, lastSave = 0, lastFlag = 0, flagN = Date.now(), flagSeen = 0;
     const url = location.href.split('#')[0] + '#' + room, L = {};
     const setStep = n => { const o = ['link', 'load', 'test', 'ready'], i = { opening: 0, waiting: 0, testing: 1, ready: 3 }[n]; o.forEach((k, j) => { const e = $('k-' + k); e.classList.toggle('done', j < i); e.classList.toggle('now', j === i); }); $('lobbyT').textContent = n === 'waiting' ? 'Waiting for your friend' : n === 'opening' ? (role === 'host' ? 'Getting your rope ready' : 'Finding your friend') : 'Tying the knot'; };
+    const stuck = () => link.fresh() && !held.them && performance.now() - alive > 4000; // their phone answers, but their game has stopped
     const send = m => link.send(m), flags = () => { lastFlag = clock; send({ k: 'f', n: ++flagN, ep: game.epoch, held: held.me, set: set.me, deaf }); };
     function adopt(first) { // a new run or a first look: snap everything into place
       const s = game.S; reset(s); start = 0; cam.snap = true; epoch = game.epoch; set.me = set.them = false;
@@ -3151,26 +3185,33 @@ const NET = (() => {
     }
     function screen() { // decide what covers the game right now
       if (!started || mode === 'end') return;
-      const ok = link.fresh() && !theirDeaf, pausedMe = held.me;
-      const id = pausedMe ? 'pause' : !ok || held.them ? 'wait' : '';
-      if (id === 'wait') { txt('waitT', held.them && ok ? 'Your friend paused' : 'Lost your friend'); txt('waitP', held.them && ok ? 'The climb is frozen until they’re back.' : 'The climb is frozen and nobody falls. They can come back with the same link.'); $('resend').hidden = ok; }
+      const off = stuck(), ok = link.fresh() && !off && !theirDeaf, resting = held.them && ok, id = held.me ? 'pause' : !ok || held.them ? 'wait' : ''; if (ok) lost = clock;
+      if (id === 'wait') {
+        txt('waitT', resting ? 'Your friend paused' : off ? 'Your friend’s game stopped' : theyLeft ? 'Your friend left' : 'Lost your friend');
+        txt('waitP', resting ? 'The climb is frozen until they’re back.' : off ? 'Ask them to reload the page. The climb waits for them.' : theyLeft ? 'Your climb is kept. They can come back with the same link.' : word ? word : clock - lost < 15 ? 'The climb is frozen and nobody falls. Looking for them…' : 'Still looking. It helps if you both reload the page. The climb is saved, so nothing is lost.'); $('resend').hidden = ok;
+      }
       if (L.id !== id) { L.id = id; show(id); if (id) { ptr.clear(); keys.clear(); sync(); } }
       const warm = !id && game.phase === 'warm'; $('ready').hidden = !warm; txt('readyBtn', set.me ? 'Waiting for your friend' : 'Ready'); $('readyBtn').disabled = set.me;
     }
     const link = NET.link(role, room, {
       step: n => { if (!started) setStep(n); },
-      note: t => { $('lobbyN').textContent = t; },
+      note: t => { word = t; $('lobbyN').textContent = t; },
       up() {
-        if (role === 'host') game.newGuest(); else game.fresh();
+        if (role === 'host') game.newGuest(); else game.fresh(); flagSeen = 0; theyLeft = false; alive = performance.now();
         flags();
         if (!started && role === 'host') { started = true; setStep('ready'); setTimeout(() => { if (!left) adopt(true); }, 500); } else screen();
       },
-      down() { set.them = theirDeaf = false; if (role === 'host') game.setLive(false); screen(); },
-      bye() { left = true; link.close(); net = null; NET.store(sessionStorage, 'climb-room', null); NET.store(localStorage, 'climb-host', null); history.replaceState(null, '', location.pathname + location.search); $('count').textContent = ''; $('sig').hidden = true; pose(); $('gone').hidden = false; },
+      down() { set.them = theirDeaf = false; if (role === 'host') game.setLive(false); if (!started) setStep(role === 'host' ? 'waiting' : 'opening'); screen(); },
+      bye() {
+        if (role === 'host' && mode !== 'end') { theyLeft = true; link.drop(); return; } // the climb lives on this phone, so it can wait for them
+        left = true; link.close(); net = null; NET.store(sessionStorage, 'climb-room', null); history.replaceState(null, '', location.pathname + location.search); $('count').textContent = ''; $('sig').hidden = true; pose(); $('gone').hidden = false;
+      },
+      moved() { leave(false); pose(); }, // we opened our own link in another tab: that one carries on
       gone() { // our own old link, and nobody is hosting it any more: take it over
-        const s = NET.store(localStorage, 'climb-host'); if (role === 'guest' && s?.room === room && s.v === NET.BUILD && !started) { leave(false); together('host', room, s); }
+        const s = NET.store(localStorage, 'climb-host'), same = s?.room === room; if (role === 'guest' && !started && !left && (same || NET.store(localStorage, 'climb-mine') === room)) { leave(false); together('host', room, same && s.v === NET.SAVE ? s : null); }
       },
       msg(m) {
+        alive = performance.now();
         if (m.k === 'f') { if (m.n < flagSeen) return; flagSeen = m.n; // may arrive out of order, and is repeated twice a second
           held.them = m.held; set.them = m.set && m.ep === game.epoch; theirDeaf = m.deaf; begin(); screen(); return; }
         if (role === 'host') return game.recv(m);
@@ -3178,22 +3219,22 @@ const NET = (() => {
         const was = game.S.p.map(p => ({ x: p.x, y: p.y })), ep = game.epoch, ev = game.recv(m);
         if (ep !== game.epoch || !started) { const first = !started; started = true; if (first) setStep('ready'); adopt(first); return; }
         S = game.S; S.p.forEach((p, i) => { const dx = p.x - was[i].x, dy = p.y - was[i].y; old[i].x += dx; old[i].y += dy; if (Math.hypot(dx, dy) > 3) glide[i].x = glide[i].y = 0; else { glide[i].x -= dx; glide[i].y -= dy; } });
-        ev.forEach(happen);
+        for (const e of ev) safe(happen, e);
       },
     });
     
     function begin() { if (role === 'host' && set.me && set.them) { set.me = set.them = false; game.begin('run'); adopt(false); } }
-    function leave(say) { left = true; link.close(say); net = null; NET.store(sessionStorage, 'climb-room', null); if (say) { NET.store(localStorage, 'climb-host', null); history.replaceState(null, '', location.pathname + location.search); } try { lock?.release(); } catch { } $('count').textContent = ''; $('sig').hidden = true; }
+    function leave(say) { if (role === 'host') save(); left = true; link.close(say); net = null; NET.store(sessionStorage, 'climb-room', null); if (say) history.replaceState(null, '', location.pathname + location.search); try { lock?.release(); } catch { } $('count').textContent = ''; $('sig').hidden = true; } // the climb stays on the host's phone, and the menu offers it again
     const awake = () => { try { navigator.wakeLock?.request('screen').then(l => { if (left) l.release(); else lock = l; }, () => { }); } catch { } };
     game = role === 'host' ? SYNC.host(send, saved) : SYNC.guest(send);
     net = {
-      leave, get L() { return link; }, get game() { return game; },
+      leave, save, get L() { return link; }, get game() { return game; },
       pause(on) { held.me = on; flags(); screen(); },
       ready() { wake(); document.activeElement?.blur?.(); set.me = true; flags(); $('again').textContent = 'Waiting for your friend'; $('again').disabled = true; begin(); screen(); },
-      hidden(h) { if (h) { held.me = true; flags(); save(); } else { link.wake(); awake(); if (game.phase !== 'run' || mode === 'end') held.me = false; flags(); setTimeout(flags, 700); } screen(); },
+      hidden(h) { if (h) { held.me = true; flags(); flags(); setTimeout(flags, 150); save(); } else { link.wake(); awake(); if (game.phase !== 'run' || mode === 'end') held.me = false; flags(); setTimeout(flags, 700); } screen(); },
       banner() { return game.phase === 'warm' ? (set.them ? 'Your friend is ready!' : 'Warm up, then tap Ready.') : null; },
       tick(I) {
-        if (role === 'host') game.setLive(started && link.fresh() && !theirDeaf && !held.me && !held.them && !game.S.done);
+        if (role === 'host') game.setLive(started && link.fresh() && !stuck() && !theirDeaf && !held.me && !held.them && !game.S.done);
         const ev = game.tick(I); S = game.S; return ev;
       },
       frame() { // once per drawn frame
@@ -3202,10 +3243,13 @@ const NET = (() => {
         if (started && deaf === link.fresh()) { deaf = !deaf; flags(); } // tell them if we can't hear them, so both sides freeze
         if (started && clock - lastFlag > 0.5) flags();
         screen();
-        if (role === 'host' && clock - lastSave > 1) save();
+        if (role === 'host' && performance.now() - lastSave > 1000) save(); // real seconds: the game's own clock runs behind on a slow phone
       },
     };
-    function save() { lastSave = clock; NET.store(sessionStorage, 'climb-room', { room, role }); if (role === 'host') NET.store(localStorage, 'climb-host', { v: NET.BUILD, room, S: started && game.phase === 'run' && !game.S.done ? game.S : null, phase: started && !game.S.done ? game.phase : 'warm' }); }
+    function save() { // also while waiting for them, or a second reload would lose the climb. A new climb only replaces the kept one once it has begun, so a wrong tap in the menu costs nothing
+      lastSave = performance.now(); NET.store(sessionStorage, 'climb-room', { room, role }); if (role !== 'host') return; NET.store(localStorage, 'climb-mine', room);
+      const run = game.phase === 'run' && !game.S.done; if (run || NET.store(localStorage, 'climb-host')?.room === room) NET.store(localStorage, 'climb-host', { v: NET.SAVE, room, S: run ? game.S : null, phase: run ? 'run' : 'warm' });
+    }
     history.replaceState(null, '', '#' + room); save(); awake(); $('gone').hidden = true;
     reset(); mode = 'lobby'; L.id = undefined; show('lobby'); setStep('opening'); $('invite').hidden = role !== 'host'; $('lobbyN').textContent = '';
     const share = async () => {
@@ -3215,20 +3259,20 @@ const NET = (() => {
     };
     $('send').onclick = $('resend').onclick = share; $('copied').textContent = 'Keep this page open while they join.';
   }
-  $('friend').onclick = () => together('host', NET.code()); $('readyBtn').onclick = () => net?.ready(); $('gone').onclick = () => { $('gone').hidden = true; };
+  $('friend').onclick = () => together('host', NET.code()); $('contF').onclick = () => { const k = hosted(); if (k) together('host', k.room, k); }; $('readyBtn').onclick = () => net?.ready(); $('gone').onclick = () => { $('gone').hidden = true; };
   function rejoin() { // opened from an invite, or the phone reloaded the page
     if (!canNet) return; const room = location.hash.slice(1); if (!/^[a-z0-9]{10}$/.test(room)) return;
     const mine = NET.store(sessionStorage, 'climb-room'), s = NET.store(localStorage, 'climb-host');
-    if (mine?.room === room && mine.role === 'host') together('host', room, s?.room === room && s.v === NET.BUILD ? s : null); else together('guest', room);
+    if (mine?.room === room && mine.role === 'host') together('host', room, s?.room === room && s.v === NET.SAVE ? s : null); else together('guest', room);
   }
   addEventListener('hashchange', () => { if (!net) rejoin(); });
 
   function boot(d) {
-    ART.build(); pose(); rejoin();
-    if (d?.S?.p && d.v === NET.BUILD) { play(!!d.duo); reset(d.S); start = d.start; pause(); }
+    ART.build(); safe(pose); safe(rejoin);
+    if (d?.S?.p && d.v === NET.SAVE) { play(!!d.duo); reset(d.S); start = d.start; pause(); }
     requestAnimationFrame(frame);
   }
-  window.claude?.hot?.snapshot?.(() => mode === 'play' || mode === 'pause' ? { v: NET.BUILD, S, duo, start } : {});
+  window.claude?.hot?.snapshot?.(() => mode === 'play' || mode === 'pause' ? { v: NET.SAVE, S, duo, start } : {});
   if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
   window.__game = { visit, use, buy, shut, get store() { return store; }, get S() { return S; }, get mode() { return mode; }, get net() { return net; }, get me() { return me; }, get tip() { return tip; }, cam };
 }
