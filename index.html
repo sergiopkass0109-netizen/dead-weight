@@ -6,6 +6,7 @@
 <meta property="og:title" content="Dead Weight">
 <meta property="og:description" content="You’ve been roped in. Tap to climb.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800&display=swap">
 <style>
@@ -35,8 +36,18 @@ button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
 .coin{display:flex;align-items:center;gap:6px;background:var(--ink);color:var(--cream);border-radius:99px;padding:4px 12px 4px 5px;font-size:19px;line-height:1.2}
 .coin i{width:22px;height:22px;border-radius:50%;background:var(--sun);border:4px solid var(--orange)}.coin.b i{border-color:var(--teal)}
 #pauseBtn{pointer-events:auto;min-height:48px;width:48px;padding:0;display:grid;place-items:center;border-radius:14px}
-#hint{position:absolute;top:calc(var(--t) + 62px);left:50%;transform:translate(-50%,-8px);width:max-content;max-width:min(360px,calc(100% - 32px));background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;text-align:center;line-height:1.25;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
+#hint{position:absolute;top:calc(var(--t) + 62px);left:50%;transform:translate(-50%,-8px);width:max-content;max-width:min(360px,calc(100% - 32px));z-index:1;background:var(--cream);border:3px solid var(--ink);border-radius:14px;padding:8px 14px;text-align:center;line-height:1.25;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}
 #hint.on{opacity:1;transform:translate(-50%,0)}
+#hint small{display:block;font-size:12.5px;font-weight:800;color:#a34a12}#hint small:empty{display:none}
+.lit{animation:lit .7s infinite alternate}@keyframes lit{to{box-shadow:0 5px 0 var(--ink),0 0 0 9px var(--cream)}}
+.coin.hit{animation:hit .5s}@keyframes hit{0%,60%{background:var(--red);transform:translateX(-4px)}30%{transform:translateX(5px)}}
+#zone{position:absolute;left:50%;top:27%;transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;color:var(--cream);font-family:"Lilita One","Arial Black",sans-serif;width:92%}
+#zone b{display:block;font-weight:400;font-size:clamp(40px,11vmin,84px);line-height:1;-webkit-text-stroke:11px var(--ink);paint-order:stroke fill}
+#zone span{font-size:24px;color:var(--sun);-webkit-text-stroke:7px var(--ink);paint-order:stroke fill}
+#zone.go{animation:zone 3.4s both}@keyframes zone{0%{opacity:0;transform:translate(-50%,24px)}12%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+#gauge{position:absolute;right:calc(var(--r) + 18px);top:calc(var(--t) + 66px);width:12px;height:calc(100% - var(--t) - var(--b) - 370px);max-height:300px;min-height:70px;border:3px solid var(--ink);border-radius:9px;background:linear-gradient(0deg,#6fae35 0 15%,#dca76f 15% 34%,#a8cfe3 34% 56%,#7d8797 56% 78%,#9187bb 78%);pointer-events:none}
+#gauge i{position:absolute;left:0;right:0;height:3px;margin-bottom:-1px;background:var(--ink)}
+#gauge u{position:absolute;left:50%;width:18px;height:18px;margin:0 0 -9px -9px;border:3px solid var(--ink);border-radius:50%;background:var(--orange)}#gauge #g1{background:var(--teal)}
 .ctl{position:absolute;pointer-events:none;display:none}
 .touch.playing .ctl{display:grid;place-items:center}
 #stick{left:calc(var(--l) + 8px);bottom:calc(var(--b) + 14px);width:124px;height:124px;border-radius:50%;background:rgb(31 36 51/.28);border:4px solid rgb(31 36 51/.55)}
@@ -51,7 +62,6 @@ button:focus-visible{outline:4px solid var(--cream);outline-offset:3px}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0}
 dl div{background:#d9efc0;border-radius:14px;padding:10px}
 dt{font-size:14px}dd{margin:0;font-size:28px;line-height:1.1}
-@media(max-height:560px){h1{font-size:52px}.keys{display:none}}
 button:disabled{background:#d9efc0;box-shadow:none;transform:translateY(4px);cursor:default}
 #lobby{position:absolute;inset:0;display:grid;align-items:start;justify-items:center;padding:calc(var(--t) + 6vh) 16px 16px}
 #lobbyN:empty,#copied:empty{display:none}#invite{display:grid;gap:10px}#copied{overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
@@ -59,14 +69,42 @@ button:disabled{background:#d9efc0;box-shadow:none;transform:translateY(4px);cur
 .knots:before{content:"";position:absolute;left:4%;right:4%;top:11px;height:12px;border:3px solid var(--ink);border-radius:9px;background:repeating-linear-gradient(115deg,#fae2aa 0 9px,#c99656 9px 14px)}
 .knots li{padding-top:38px;position:relative}.knots li:before{content:"";position:absolute;top:0;left:50%;width:34px;height:34px;margin-left:-17px;border:4px solid var(--ink);border-radius:50%;background:var(--cream)}
 .knots .done:before{background:#8cc63f}.knots .now:before{background:var(--sun);animation:beat .8s infinite alternate}@keyframes beat{to{transform:scale(1.18)}}
-@media(prefers-reduced-motion:reduce){.knots .now:before{animation:none}}
+@media(prefers-reduced-motion:reduce){.knots .now:before,.lit,.coin.hit{animation:none}.lit{outline:6px solid var(--cream)}}
 #ready{position:absolute;left:50%;top:calc(var(--t) + 142px);transform:translateX(-50%);width:min(260px,70%);display:grid}
 #count{position:absolute;inset:0 0 25%;display:grid;place-items:center;font:400 150px "Lilita One","Arial Black",sans-serif;color:var(--sun);-webkit-text-stroke:18px var(--ink);paint-order:stroke fill;pointer-events:none}
 #sig{position:absolute;top:calc(var(--t) + 58px);right:var(--r);background:var(--ink);color:var(--sun);border-radius:99px;padding:3px 12px;font-size:14px;pointer-events:none}
+.card.row{gap:10px}
+/* sideways: thumbs live in the space either side of the mountain, tips sit between the score and the pause button */
+@media(orientation:portrait){#gauge{display:none}}
+@media(orientation:landscape){
+h1{font-size:clamp(50px,15vh,120px);-webkit-text-stroke-width:12px}
+#title{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;justify-items:center;gap:24px;padding:var(--t) calc(var(--r) + 8px) var(--b) calc(var(--l) + 8px)}
+#title>div{align-self:start;padding-top:2vh}#title>div p{margin-top:12px}
+#hint{top:var(--t);max-width:min(400px,calc(100% - 440px - var(--l) - var(--r)))}
+#zone{top:22%}#ready{top:calc(var(--t) + 84px)}#lobby{align-items:center;padding-top:16px}
+.web:not(.touch) #duo{display:block}.web:not(.touch) .keys{display:block}
+}
+/* phones on their side: little height, so everything goes wide instead of tall */
+@media(orientation:landscape) and (max-height:560px){
+:root{--t:max(10px,env(safe-area-inset-top,0px));--b:max(14px,env(safe-area-inset-bottom,0px))}
+.keys,.web:not(.touch) .keys{display:none}
+nav{gap:9px}nav button,nav button.main{min-height:50px;padding:7px 16px}nav button.main{font-size:22px;min-height:56px}
+#alt{font-size:34px;min-width:80px}#hint{font-size:15px;padding:6px 12px}
+#stick{width:118px;height:118px;left:calc(var(--l) + 2px)}
+#jump{width:92px;height:92px}#grab{width:84px;height:84px;right:calc(var(--r) + 34px);bottom:calc(var(--b) + 104px)}
+#gauge{right:auto;left:calc(var(--l) + 14px);top:calc(var(--t) + 56px);height:calc(100% - var(--t) - var(--b) - 216px);min-height:60px;max-height:200px}
+.sheet{padding:10px var(--r) 10px var(--l)}
+.card{width:min(620px,100%);padding:16px 20px;gap:10px;border-radius:22px;grid-template-columns:1fr 1fr;max-height:100%}
+.card h2,.card>p,.card dl,.card .knots,.card #invite{grid-column:1/-1}.card h2{font-size:28px}
+.card button{min-height:50px;font-size:18px;padding:7px 12px}.card button.main{font-size:21px;min-height:50px}
+.card dl{grid-template-columns:repeat(5,1fr);gap:8px;margin:0}dl div{padding:7px 4px}dd{font-size:23px}
+#lobby .card>button{grid-column:1/-1}#pause .card>.main{grid-column:1/-1}
+#count{inset:0;font-size:120px}#sig{top:calc(var(--t) + 54px)}
+}
 </style>
 </head>
 <body>
-<canvas id="view" aria-label="Two roped climbers on a forest cliff"></canvas>
+<canvas id="view" aria-label="Two roped climbers on a mountain"></canvas>
 <div id="pad"></div>
 
 <div id="hud" hidden>
@@ -74,7 +112,9 @@ button:disabled{background:#d9efc0;box-shadow:none;transform:translateY(4px);cur
   <div class="coins"><span class="coin a"><i></i><b id="c0">0</b></span><span class="coin b"><i></i><b id="c1">0</b></span></div>
   <button id="pauseBtn" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/></svg></button>
 </div>
-<div id="hint" role="status"></div>
+<div id="hint" role="status"><small id="hintN"></small><span id="hintT"></span></div>
+<div id="zone" aria-live="polite"><b id="zoneA"></b><span id="zoneB"></span></div>
+<div id="gauge" hidden aria-hidden="true"><u id="g1"></u><u id="g0"></u></div>
 <div id="stick" class="ctl"><div id="knob"></div></div>
 <div id="grab" class="ctl btn">Grab</div>
 <div id="jump" class="ctl btn">Jump</div>
@@ -84,6 +124,7 @@ button:disabled{background:#d9efc0;box-shadow:none;transform:translateY(4px);cur
   <nav>
     <button id="gone" class="toast" hidden>Your friend left the climb.</button>
     <button id="friend" class="main">Climb with a friend</button>
+    <button id="cont" hidden>Keep climbing</button>
     <button id="solo">Climb with a bot</button>
     <button id="duo">Two players, one keyboard</button>
     <p class="keys">First player: WASD, G to jump, H to grab. Second player: arrows, comma to jump, period to grab.</p>
@@ -108,12 +149,12 @@ button:disabled{background:#d9efc0;box-shadow:none;transform:translateY(4px);cur
 
 <section id="pause" class="sheet" hidden>
   <div class="card"><h2>Hanging around</h2>
-    <button id="resume" class="main">Keep climbing</button><button id="restart">Start over</button><button id="sound">Sound: on</button><button id="quit">Main menu</button></div>
+    <button id="resume" class="main">Keep climbing</button><button id="restart">Start over</button><button id="sound">Sound: on</button><button id="teach">Tutorial: on</button><button id="full">Full screen</button><button id="quit">Main menu</button></div>
 </section>
 
 <section id="end" class="sheet" hidden>
-  <div class="card"><h2>You made camp</h2><p>That’s the first 30 meters. The rest of the mountain starts here.</p>
-    <dl><div><dt>Time</dt><dd id="eTime"></dd></div><div><dt>Big falls</dt><dd id="eFalls"></dd></div><div><dt>Worst fall</dt><dd id="eWorst"></dd></div><div><dt>Rope saves</dt><dd id="eSaves"></dd></div></dl>
+  <div class="card"><h2>You reached the top!</h2><p>500 meters, one rope.</p>
+    <dl><div><dt>Coins</dt><dd id="eCoins"></dd></div><div><dt>Time</dt><dd id="eTime"></dd></div><div><dt>Big falls</dt><dd id="eFalls"></dd></div><div><dt>Worst fall</dt><dd id="eWorst"></dd></div><div><dt>Rope saves</dt><dd id="eSaves"></dd></div></dl>
     <button id="again" class="main">Climb again</button><button id="home">Main menu</button></div>
 </section>
 <script>/* PeerJS 1.5.4, MIT licence, peerjs.com */
@@ -125,6 +166,283 @@ button:disabled{background:#d9efc0;box-shadow:none;transform:translateY(4px);cur
     isBrowserSupported:${this.isBrowserSupported()}
     isUnifiedPlanSupported:${this.isUnifiedPlanSupported()}`}constructor(){this.isIOS="undefined"!=typeof navigator&&["iPad","iPhone","iPod"].includes(navigator.platform),this.supportedBrowsers=["firefox","chrome","safari"],this.minFirefoxVersion=59,this.minChromeVersion=72,this.minSafariVersion=605}},ew=e=>!e||/^[A-Za-z0-9]+(?:[ _-][A-Za-z0-9]+)*$/.test(e),eE=()=>Math.random().toString(36).slice(2),eD={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],username:"peerjs",credential:"peerjsp"}],sdpSemantics:"unified-plan"},ex=new class extends n{noop(){}blobToArrayBuffer(e,t){let n=new FileReader;return n.onload=function(e){e.target&&t(e.target.result)},n.readAsArrayBuffer(e),n}binaryStringToArrayBuffer(e){let t=new Uint8Array(e.length);for(let n=0;n<e.length;n++)t[n]=255&e.charCodeAt(n);return t.buffer}isSecure(){return"https:"===location.protocol}constructor(...e){super(...e),this.CLOUD_HOST="0.peerjs.com",this.CLOUD_PORT=443,this.chunkedBrowsers={Chrome:1,chrome:1},this.defaultConfig=eD,this.browser=eP.getBrowser(),this.browserVersion=eP.getVersion(),this.pack=o,this.unpack=i,this.supports=function(){let e;let t={browser:eP.isBrowserSupported(),webRTC:eP.isWebRTCSupported(),audioVideo:!1,data:!1,binaryBlob:!1,reliable:!1};if(!t.webRTC)return t;try{let n;e=new RTCPeerConnection(eD),t.audioVideo=!0;try{n=e.createDataChannel("_PEERJSTEST",{ordered:!0}),t.data=!0,t.reliable=!!n.ordered;try{n.binaryType="blob",t.binaryBlob=!eP.isIOS}catch(e){}}catch(e){}finally{n&&n.close()}}catch(e){}finally{e&&e.close()}return t}(),this.validateId=ew,this.randomToken=eE}};(_=P||(P={}))[_.Disabled=0]="Disabled",_[_.Errors=1]="Errors",_[_.Warnings=2]="Warnings",_[_.All=3]="All";var eI=new class{get logLevel(){return this._logLevel}set logLevel(e){this._logLevel=e}log(...e){this._logLevel>=3&&this._print(3,...e)}warn(...e){this._logLevel>=2&&this._print(2,...e)}error(...e){this._logLevel>=1&&this._print(1,...e)}setLogFunction(e){this._print=e}_print(e,...t){let n=["PeerJS: ",...t];for(let e in n)n[e]instanceof Error&&(n[e]="("+n[e].name+") "+n[e].message);e>=3?console.log(...n):e>=2?console.warn("WARNING",...n):e>=1&&console.error("ERROR",...n)}constructor(){this._logLevel=0}},eM={},eO=Object.prototype.hasOwnProperty,ej="~";function eL(){}function eA(e,t,n){this.fn=e,this.context=t,this.once=n||!1}function eB(e,t,n,r,i){if("function"!=typeof n)throw TypeError("The listener must be a function");var o=new eA(n,r||e,i),s=ej?ej+t:t;return e._events[s]?e._events[s].fn?e._events[s]=[e._events[s],o]:e._events[s].push(o):(e._events[s]=o,e._eventsCount++),e}function eF(e,t){0==--e._eventsCount?e._events=new eL:delete e._events[t]}function eU(){this._events=new eL,this._eventsCount=0}Object.create&&(eL.prototype=Object.create(null),new eL().__proto__||(ej=!1)),eU.prototype.eventNames=function(){var e,t,n=[];if(0===this._eventsCount)return n;for(t in e=this._events)eO.call(e,t)&&n.push(ej?t.slice(1):t);return Object.getOwnPropertySymbols?n.concat(Object.getOwnPropertySymbols(e)):n},eU.prototype.listeners=function(e){var t=ej?ej+e:e,n=this._events[t];if(!n)return[];if(n.fn)return[n.fn];for(var r=0,i=n.length,o=Array(i);r<i;r++)o[r]=n[r].fn;return o},eU.prototype.listenerCount=function(e){var t=ej?ej+e:e,n=this._events[t];return n?n.fn?1:n.length:0},eU.prototype.emit=function(e,t,n,r,i,o){var s=ej?ej+e:e;if(!this._events[s])return!1;var a,c,l=this._events[s],p=arguments.length;if(l.fn){switch(l.once&&this.removeListener(e,l.fn,void 0,!0),p){case 1:return l.fn.call(l.context),!0;case 2:return l.fn.call(l.context,t),!0;case 3:return l.fn.call(l.context,t,n),!0;case 4:return l.fn.call(l.context,t,n,r),!0;case 5:return l.fn.call(l.context,t,n,r,i),!0;case 6:return l.fn.call(l.context,t,n,r,i,o),!0}for(c=1,a=Array(p-1);c<p;c++)a[c-1]=arguments[c];l.fn.apply(l.context,a)}else{var d,h=l.length;for(c=0;c<h;c++)switch(l[c].once&&this.removeListener(e,l[c].fn,void 0,!0),p){case 1:l[c].fn.call(l[c].context);break;case 2:l[c].fn.call(l[c].context,t);break;case 3:l[c].fn.call(l[c].context,t,n);break;case 4:l[c].fn.call(l[c].context,t,n,r);break;default:if(!a)for(d=1,a=Array(p-1);d<p;d++)a[d-1]=arguments[d];l[c].fn.apply(l[c].context,a)}}return!0},eU.prototype.on=function(e,t,n){return eB(this,e,t,n,!1)},eU.prototype.once=function(e,t,n){return eB(this,e,t,n,!0)},eU.prototype.removeListener=function(e,t,n,r){var i=ej?ej+e:e;if(!this._events[i])return this;if(!t)return eF(this,i),this;var o=this._events[i];if(o.fn)o.fn!==t||r&&!o.once||n&&o.context!==n||eF(this,i);else{for(var s=0,a=[],c=o.length;s<c;s++)(o[s].fn!==t||r&&!o[s].once||n&&o[s].context!==n)&&a.push(o[s]);a.length?this._events[i]=1===a.length?a[0]:a:eF(this,i)}return this},eU.prototype.removeAllListeners=function(e){var t;return e?(t=ej?ej+e:e,this._events[t]&&eF(this,t)):(this._events=new eL,this._eventsCount=0),this},eU.prototype.off=eU.prototype.removeListener,eU.prototype.addListener=eU.prototype.on,eU.prefixed=ej,eU.EventEmitter=eU,eM=eU,(C=w||(w={})).Data="data",C.Media="media",(b=E||(E={})).BrowserIncompatible="browser-incompatible",b.Disconnected="disconnected",b.InvalidID="invalid-id",b.InvalidKey="invalid-key",b.Network="network",b.PeerUnavailable="peer-unavailable",b.SslUnavailable="ssl-unavailable",b.ServerError="server-error",b.SocketError="socket-error",b.SocketClosed="socket-closed",b.UnavailableID="unavailable-id",b.WebRTC="webrtc",(v=D||(D={})).NegotiationFailed="negotiation-failed",v.ConnectionClosed="connection-closed",(k=x||(x={})).NotOpenYet="not-open-yet",k.MessageToBig="message-too-big",(T=I||(I={})).Binary="binary",T.BinaryUTF8="binary-utf8",T.JSON="json",T.None="raw",(S=M||(M={})).Message="message",S.Disconnected="disconnected",S.Error="error",S.Close="close",(R=O||(O={})).Heartbeat="HEARTBEAT",R.Candidate="CANDIDATE",R.Offer="OFFER",R.Answer="ANSWER",R.Open="OPEN",R.Error="ERROR",R.IdTaken="ID-TAKEN",R.InvalidKey="INVALID-KEY",R.Leave="LEAVE",R.Expire="EXPIRE";var ez={};ez=JSON.parse('{"name":"peerjs","version":"1.5.4","keywords":["peerjs","webrtc","p2p","rtc"],"description":"PeerJS client","homepage":"https://peerjs.com","bugs":{"url":"https://github.com/peers/peerjs/issues"},"repository":{"type":"git","url":"https://github.com/peers/peerjs"},"license":"MIT","contributors":["Michelle Bu <michelle@michellebu.com>","afrokick <devbyru@gmail.com>","ericz <really.ez@gmail.com>","Jairo <kidandcat@gmail.com>","Jonas Gloning <34194370+jonasgloning@users.noreply.github.com>","Jairo Caro-Accino Viciana <jairo@galax.be>","Carlos Caballero <carlos.caballero.gonzalez@gmail.com>","hc <hheennrryy@gmail.com>","Muhammad Asif <capripio@gmail.com>","PrashoonB <prashoonbhattacharjee@gmail.com>","Harsh Bardhan Mishra <47351025+HarshCasper@users.noreply.github.com>","akotynski <aleksanderkotbury@gmail.com>","lmb <i@lmb.io>","Jairooo <jairocaro@msn.com>","Moritz Stückler <moritz.stueckler@gmail.com>","Simon <crydotsnakegithub@gmail.com>","Denis Lukov <denismassters@gmail.com>","Philipp Hancke <fippo@andyet.net>","Hans Oksendahl <hansoksendahl@gmail.com>","Jess <jessachandler@gmail.com>","khankuan <khankuan@gmail.com>","DUODVK <kurmanov.work@gmail.com>","XiZhao <kwang1imsa@gmail.com>","Matthias Lohr <matthias@lohr.me>","=frank tree <=frnktrb@googlemail.com>","Andre Eckardt <aeckardt@outlook.com>","Chris Cowan <agentme49@gmail.com>","Alex Chuev <alex@chuev.com>","alxnull <alxnull@e.mail.de>","Yemel Jardi <angel.jardi@gmail.com>","Ben Parnell <benjaminparnell.94@gmail.com>","Benny Lichtner <bennlich@gmail.com>","fresheneesz <bitetrudpublic@gmail.com>","bob.barstead@exaptive.com <bob.barstead@exaptive.com>","chandika <chandika@gmail.com>","emersion <contact@emersion.fr>","Christopher Van <cvan@users.noreply.github.com>","eddieherm <edhermoso@gmail.com>","Eduardo Pinho <enet4mikeenet@gmail.com>","Evandro Zanatta <ezanatta@tray.net.br>","Gardner Bickford <gardner@users.noreply.github.com>","Gian Luca <gianluca.cecchi@cynny.com>","PatrickJS <github@gdi2290.com>","jonnyf <github@jonathanfoss.co.uk>","Hizkia Felix <hizkifw@gmail.com>","Hristo Oskov <hristo.oskov@gmail.com>","Isaac Madwed <i.madwed@gmail.com>","Ilya Konanykhin <ilya.konanykhin@gmail.com>","jasonbarry <jasbarry@me.com>","Jonathan Burke <jonathan.burke.1311@googlemail.com>","Josh Hamit <josh.hamit@gmail.com>","Jordan Austin <jrax86@gmail.com>","Joel Wetzell <jwetzell@yahoo.com>","xizhao <kevin.wang@cloudera.com>","Alberto Torres <kungfoobar@gmail.com>","Jonathan Mayol <mayoljonathan@gmail.com>","Jefferson Felix <me@jsfelix.dev>","Rolf Erik Lekang <me@rolflekang.com>","Kevin Mai-Husan Chia <mhchia@users.noreply.github.com>","Pepijn de Vos <pepijndevos@gmail.com>","JooYoung <qkdlql@naver.com>","Tobias Speicher <rootcommander@gmail.com>","Steve Blaurock <sblaurock@gmail.com>","Kyrylo Shegeda <shegeda@ualberta.ca>","Diwank Singh Tomer <singh@diwank.name>","Sören Balko <Soeren.Balko@gmail.com>","Arpit Solanki <solankiarpit1997@gmail.com>","Yuki Ito <yuki@gnnk.net>","Artur Zayats <zag2art@gmail.com>"],"funding":{"type":"opencollective","url":"https://opencollective.com/peer"},"collective":{"type":"opencollective","url":"https://opencollective.com/peer"},"files":["dist/*"],"sideEffects":["lib/global.ts","lib/supports.ts"],"main":"dist/bundler.cjs","module":"dist/bundler.mjs","browser-minified":"dist/peerjs.min.js","browser-unminified":"dist/peerjs.js","browser-minified-msgpack":"dist/serializer.msgpack.mjs","types":"dist/types.d.ts","engines":{"node":">= 14"},"targets":{"types":{"source":"lib/exports.ts"},"main":{"source":"lib/exports.ts","sourceMap":{"inlineSources":true}},"module":{"source":"lib/exports.ts","includeNodeModules":["eventemitter3"],"sourceMap":{"inlineSources":true}},"browser-minified":{"context":"browser","outputFormat":"global","optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-unminified":{"context":"browser","outputFormat":"global","optimize":false,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 80, safari >= 15"},"source":"lib/global.ts"},"browser-minified-msgpack":{"context":"browser","outputFormat":"esmodule","isLibrary":true,"optimize":true,"engines":{"browsers":"chrome >= 83, edge >= 83, firefox >= 102, safari >= 15"},"source":"lib/dataconnection/StreamConnection/MsgPack.ts"}},"scripts":{"contributors":"git-authors-cli --print=false && prettier --write package.json && git add package.json package-lock.json && git commit -m \\"chore(contributors): update and sort contributors list\\"","check":"tsc --noEmit && tsc -p e2e/tsconfig.json --noEmit","watch":"parcel watch","build":"rm -rf dist && parcel build","prepublishOnly":"npm run build","test":"jest","test:watch":"jest --watch","coverage":"jest --coverage --collectCoverageFrom=\\"./lib/**\\"","format":"prettier --write .","format:check":"prettier --check .","semantic-release":"semantic-release","e2e":"wdio run e2e/wdio.local.conf.ts","e2e:bstack":"wdio run e2e/wdio.bstack.conf.ts"},"devDependencies":{"@parcel/config-default":"^2.9.3","@parcel/packager-ts":"^2.9.3","@parcel/transformer-typescript-tsc":"^2.9.3","@parcel/transformer-typescript-types":"^2.9.3","@semantic-release/changelog":"^6.0.1","@semantic-release/git":"^10.0.1","@swc/core":"^1.3.27","@swc/jest":"^0.2.24","@types/jasmine":"^4.3.4","@wdio/browserstack-service":"^8.11.2","@wdio/cli":"^8.11.2","@wdio/globals":"^8.11.2","@wdio/jasmine-framework":"^8.11.2","@wdio/local-runner":"^8.11.2","@wdio/spec-reporter":"^8.11.2","@wdio/types":"^8.10.4","http-server":"^14.1.1","jest":"^29.3.1","jest-environment-jsdom":"^29.3.1","mock-socket":"^9.0.0","parcel":"^2.9.3","prettier":"^3.0.0","semantic-release":"^21.0.0","ts-node":"^10.9.1","typescript":"^5.0.0","wdio-geckodriver-service":"^5.0.1"},"dependencies":{"@msgpack/msgpack":"^2.8.0","eventemitter3":"^4.0.7","peerjs-js-binarypack":"^2.1.0","webrtc-adapter":"^9.0.0"},"alias":{"process":false,"buffer":false}}');class eN extends eM.EventEmitter{start(e,t){this._id=e;let n=`${this._baseUrl}&id=${e}&token=${t}`;!this._socket&&this._disconnected&&(this._socket=new WebSocket(n+"&version="+ez.version),this._disconnected=!1,this._socket.onmessage=e=>{let t;try{t=JSON.parse(e.data),eI.log("Server message received:",t)}catch(t){eI.log("Invalid server message",e.data);return}this.emit(M.Message,t)},this._socket.onclose=e=>{this._disconnected||(eI.log("Socket closed.",e),this._cleanup(),this._disconnected=!0,this.emit(M.Disconnected))},this._socket.onopen=()=>{this._disconnected||(this._sendQueuedMessages(),eI.log("Socket open"),this._scheduleHeartbeat())})}_scheduleHeartbeat(){this._wsPingTimer=setTimeout(()=>{this._sendHeartbeat()},this.pingInterval)}_sendHeartbeat(){if(!this._wsOpen()){eI.log("Cannot send heartbeat, because socket closed");return}let e=JSON.stringify({type:O.Heartbeat});this._socket.send(e),this._scheduleHeartbeat()}_wsOpen(){return!!this._socket&&1===this._socket.readyState}_sendQueuedMessages(){let e=[...this._messagesQueue];for(let t of(this._messagesQueue=[],e))this.send(t)}send(e){if(this._disconnected)return;if(!this._id){this._messagesQueue.push(e);return}if(!e.type){this.emit(M.Error,"Invalid message");return}if(!this._wsOpen())return;let t=JSON.stringify(e);this._socket.send(t)}close(){this._disconnected||(this._cleanup(),this._disconnected=!0)}_cleanup(){this._socket&&(this._socket.onopen=this._socket.onmessage=this._socket.onclose=null,this._socket.close(),this._socket=void 0),clearTimeout(this._wsPingTimer)}constructor(e,t,n,r,i,o=5e3){super(),this.pingInterval=o,this._disconnected=!0,this._messagesQueue=[],this._baseUrl=(e?"wss://":"ws://")+t+":"+n+r+"peerjs?key="+i}}class e${startConnection(e){let t=this._startPeerConnection();if(this.connection.peerConnection=t,this.connection.type===w.Media&&e._stream&&this._addTracksToConnection(e._stream,t),e.originator){let n=this.connection,r={ordered:!!e.reliable},i=t.createDataChannel(n.label,r);n._initializeDataChannel(i),this._makeOffer()}else this.handleSDP("OFFER",e.sdp)}_startPeerConnection(){eI.log("Creating RTCPeerConnection.");let e=new RTCPeerConnection(this.connection.provider.options.config);return this._setupListeners(e),e}_setupListeners(e){let t=this.connection.peer,n=this.connection.connectionId,r=this.connection.type,i=this.connection.provider;eI.log("Listening for ICE candidates."),e.onicecandidate=e=>{e.candidate&&e.candidate.candidate&&(eI.log(`Received ICE candidates for ${t}:`,e.candidate),i.socket.send({type:O.Candidate,payload:{candidate:e.candidate,type:r,connectionId:n},dst:t}))},e.oniceconnectionstatechange=()=>{switch(e.iceConnectionState){case"failed":eI.log("iceConnectionState is failed, closing connections to "+t),this.connection.emitError(D.NegotiationFailed,"Negotiation of connection to "+t+" failed."),this.connection.close();break;case"closed":eI.log("iceConnectionState is closed, closing connections to "+t),this.connection.emitError(D.ConnectionClosed,"Connection to "+t+" closed."),this.connection.close();break;case"disconnected":eI.log("iceConnectionState changed to disconnected on the connection with "+t);break;case"completed":e.onicecandidate=()=>{}}this.connection.emit("iceStateChanged",e.iceConnectionState)},eI.log("Listening for data channel"),e.ondatachannel=e=>{eI.log("Received data channel");let r=e.channel;i.getConnection(t,n)._initializeDataChannel(r)},eI.log("Listening for remote stream"),e.ontrack=e=>{eI.log("Received remote stream");let r=e.streams[0],o=i.getConnection(t,n);o.type===w.Media&&this._addStreamToMediaConnection(r,o)}}cleanup(){eI.log("Cleaning up PeerConnection to "+this.connection.peer);let e=this.connection.peerConnection;if(!e)return;this.connection.peerConnection=null,e.onicecandidate=e.oniceconnectionstatechange=e.ondatachannel=e.ontrack=()=>{};let t="closed"!==e.signalingState,n=!1,r=this.connection.dataChannel;r&&(n=!!r.readyState&&"closed"!==r.readyState),(t||n)&&e.close()}async _makeOffer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createOffer(this.connection.options.constraints);eI.log("Created offer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`);let r={sdp:n,type:this.connection.type,connectionId:this.connection.connectionId,metadata:this.connection.metadata};if(this.connection.type===w.Data){let e=this.connection;r={...r,label:e.label,reliable:e.reliable,serialization:e.serialization}}t.socket.send({type:O.Offer,payload:r,dst:this.connection.peer})}catch(e){"OperationError: Failed to set local offer sdp: Called in wrong state: kHaveRemoteOffer"!=e&&(t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e))}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to createOffer, ",e)}}async _makeAnswer(){let e=this.connection.peerConnection,t=this.connection.provider;try{let n=await e.createAnswer();eI.log("Created answer."),this.connection.options.sdpTransform&&"function"==typeof this.connection.options.sdpTransform&&(n.sdp=this.connection.options.sdpTransform(n.sdp)||n.sdp);try{await e.setLocalDescription(n),eI.log("Set localDescription:",n,`for:${this.connection.peer}`),t.socket.send({type:O.Answer,payload:{sdp:n,type:this.connection.type,connectionId:this.connection.connectionId},dst:this.connection.peer})}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to setLocalDescription, ",e)}}catch(e){t.emitError(E.WebRTC,e),eI.log("Failed to create answer, ",e)}}async handleSDP(e,t){t=new RTCSessionDescription(t);let n=this.connection.peerConnection,r=this.connection.provider;eI.log("Setting remote description",t);try{await n.setRemoteDescription(t),eI.log(`Set remoteDescription:${e} for:${this.connection.peer}`),"OFFER"===e&&await this._makeAnswer()}catch(e){r.emitError(E.WebRTC,e),eI.log("Failed to setRemoteDescription, ",e)}}async handleCandidate(e){eI.log("handleCandidate:",e);try{await this.connection.peerConnection.addIceCandidate(e),eI.log(`Added ICE candidate for:${this.connection.peer}`)}catch(e){this.connection.provider.emitError(E.WebRTC,e),eI.log("Failed to handleCandidate, ",e)}}_addTracksToConnection(e,t){if(eI.log(`add tracks from stream ${e.id} to peer connection`),!t.addTrack)return eI.error("Your browser does't support RTCPeerConnection#addTrack. Ignored.");e.getTracks().forEach(n=>{t.addTrack(n,e)})}_addStreamToMediaConnection(e,t){eI.log(`add stream ${e.id} to media connection ${t.connectionId}`),t.addStream(e)}constructor(e){this.connection=e}}class eJ extends eM.EventEmitter{emitError(e,t){eI.error("Error:",t),this.emit("error",new eV(`${e}`,t))}}class eV extends Error{constructor(e,t){"string"==typeof t?super(t):(super(),Object.assign(this,t)),this.type=e}}class eG extends eJ{get open(){return this._open}constructor(e,t,n){super(),this.peer=e,this.provider=t,this.options=n,this._open=!1,this.metadata=n.metadata}}class eW extends eG{get type(){return w.Media}get localStream(){return this._localStream}get remoteStream(){return this._remoteStream}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this.emit("willCloseOnRemote")},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}addStream(e){eI.log("Receiving stream",e),this._remoteStream=e,super.emit("stream",e)}handleMessage(e){let t=e.type,n=e.payload;switch(e.type){case O.Answer:this._negotiator.handleSDP(t,n.sdp),this._open=!0;break;case O.Candidate:this._negotiator.handleCandidate(n.candidate);break;default:eI.warn(`Unrecognized message type:${t} from peer:${this.peer}`)}}answer(e,t={}){if(this._localStream){eI.warn("Local stream already exists on this MediaConnection. Are you answering a call twice?");return}for(let n of(this._localStream=e,t&&t.sdpTransform&&(this.options.sdpTransform=t.sdpTransform),this._negotiator.startConnection({...this.options._payload,_stream:e}),this.provider._getMessages(this.connectionId)))this.handleMessage(n);this._open=!0}close(){this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this._localStream=null,this._remoteStream=null,this.provider&&(this.provider._removeConnection(this),this.provider=null),this.options&&this.options._stream&&(this.options._stream=null),this.open&&(this._open=!1,super.emit("close"))}constructor(e,t,n){super(e,t,n),this._localStream=this.options._stream,this.connectionId=this.options.connectionId||eW.ID_PREFIX+ex.randomToken(),this._negotiator=new e$(this),this._localStream&&this._negotiator.startConnection({_stream:this._localStream,originator:!0})}}eW.ID_PREFIX="mc_";class eH{_buildRequest(e){let t=this._options.secure?"https":"http",{host:n,port:r,path:i,key:o}=this._options,s=new URL(`${t}://${n}:${r}${i}${o}/${e}`);return s.searchParams.set("ts",`${Date.now()}${Math.random()}`),s.searchParams.set("version",ez.version),fetch(s.href,{referrerPolicy:this._options.referrerPolicy})}async retrieveId(){try{let e=await this._buildRequest("id");if(200!==e.status)throw Error(`Error. Status:${e.status}`);return e.text()}catch(t){eI.error("Error retrieving ID",t);let e="";throw"/"===this._options.path&&this._options.host!==ex.CLOUD_HOST&&(e=" If you passed in a `path` to your self-hosted PeerServer, you'll also need to pass in that same path when creating a new Peer."),Error("Could not get an ID from the server."+e)}}async listAllPeers(){try{let e=await this._buildRequest("peers");if(200!==e.status){if(401===e.status){let e="";throw e=this._options.host===ex.CLOUD_HOST?"It looks like you're using the cloud server. You can email team@peerjs.com to enable peer listing for your API key.":"You need to enable `allow_discovery` on your self-hosted PeerServer to use this feature.",Error("It doesn't look like you have permission to list peers IDs. "+e)}throw Error(`Error. Status:${e.status}`)}return e.json()}catch(e){throw eI.error("Error retrieving list peers",e),Error("Could not get list peers from the server."+e)}}constructor(e){this._options=e}}class eY extends eG{get type(){return w.Data}_initializeDataChannel(e){this.dataChannel=e,this.dataChannel.onopen=()=>{eI.log(`DC#${this.connectionId} dc connection success`),this._open=!0,this.emit("open")},this.dataChannel.onmessage=e=>{eI.log(`DC#${this.connectionId} dc onmessage:`,e.data)},this.dataChannel.onclose=()=>{eI.log(`DC#${this.connectionId} dc closed for:`,this.peer),this.close()}}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._negotiator&&(this._negotiator.cleanup(),this._negotiator=null),this.provider&&(this.provider._removeConnection(this),this.provider=null),this.dataChannel&&(this.dataChannel.onopen=null,this.dataChannel.onmessage=null,this.dataChannel.onclose=null,this.dataChannel=null),this.open&&(this._open=!1,super.emit("close"))}send(e,t=!1){if(!this.open){this.emitError(x.NotOpenYet,"Connection is not open. You should listen for the `open` event before sending messages.");return}return this._send(e,t)}async handleMessage(e){let t=e.payload;switch(e.type){case O.Answer:await this._negotiator.handleSDP(e.type,t.sdp);break;case O.Candidate:await this._negotiator.handleCandidate(t.candidate);break;default:eI.warn("Unrecognized message type:",e.type,"from peer:",this.peer)}}constructor(e,t,n){super(e,t,n),this.connectionId=this.options.connectionId||eY.ID_PREFIX+eE(),this.label=this.options.label||this.connectionId,this.reliable=!!this.options.reliable,this._negotiator=new e$(this),this._negotiator.startConnection(this.options._payload||{originator:!0,reliable:this.reliable})}}eY.ID_PREFIX="dc_",eY.MAX_BUFFERED_AMOUNT=8388608;class eK extends eY{get bufferSize(){return this._bufferSize}_initializeDataChannel(e){super._initializeDataChannel(e),this.dataChannel.binaryType="arraybuffer",this.dataChannel.addEventListener("message",e=>this._handleDataMessage(e))}_bufferedSend(e){(this._buffering||!this._trySend(e))&&(this._buffer.push(e),this._bufferSize=this._buffer.length)}_trySend(e){if(!this.open)return!1;if(this.dataChannel.bufferedAmount>eY.MAX_BUFFERED_AMOUNT)return this._buffering=!0,setTimeout(()=>{this._buffering=!1,this._tryBuffer()},50),!1;try{this.dataChannel.send(e)}catch(e){return eI.error(`DC#:${this.connectionId} Error when sending:`,e),this._buffering=!0,this.close(),!1}return!0}_tryBuffer(){if(!this.open||0===this._buffer.length)return;let e=this._buffer[0];this._trySend(e)&&(this._buffer.shift(),this._bufferSize=this._buffer.length,this._tryBuffer())}close(e){if(e?.flush){this.send({__peerData:{type:"close"}});return}this._buffer=[],this._bufferSize=0,super.close()}constructor(...e){super(...e),this._buffer=[],this._bufferSize=0,this._buffering=!1}}class eX extends eK{close(e){super.close(e),this._chunkedData={}}_handleDataMessage({data:e}){let t=i(e),n=t.__peerData;if(n){if("close"===n.type){this.close();return}this._handleChunk(t);return}this.emit("data",t)}_handleChunk(e){let t=e.__peerData,n=this._chunkedData[t]||{data:[],count:0,total:e.total};if(n.data[e.n]=new Uint8Array(e.data),n.count++,this._chunkedData[t]=n,n.total===n.count){delete this._chunkedData[t];let e=function(e){let t=0;for(let n of e)t+=n.byteLength;let n=new Uint8Array(t),r=0;for(let t of e)n.set(t,r),r+=t.byteLength;return n}(n.data);this._handleDataMessage({data:e})}}_send(e,t){let n=o(e);if(n instanceof Promise)return this._send_blob(n);if(!t&&n.byteLength>this.chunker.chunkedMTU){this._sendChunks(n);return}this._bufferedSend(n)}async _send_blob(e){let t=await e;if(t.byteLength>this.chunker.chunkedMTU){this._sendChunks(t);return}this._bufferedSend(t)}_sendChunks(e){let t=this.chunker.chunk(e);for(let e of(eI.log(`DC#${this.connectionId} Try to send ${t.length} chunks...`),t))this.send(e,!0)}constructor(e,t,r){super(e,t,r),this.chunker=new n,this.serialization=I.Binary,this._chunkedData={}}}class eq extends eK{_handleDataMessage({data:e}){super.emit("data",e)}_send(e,t){this._bufferedSend(e)}constructor(...e){super(...e),this.serialization=I.None}}class eQ extends eK{_handleDataMessage({data:e}){let t=this.parse(this.decoder.decode(e)),n=t.__peerData;if(n&&"close"===n.type){this.close();return}this.emit("data",t)}_send(e,t){let n=this.encoder.encode(this.stringify(e));if(n.byteLength>=ex.chunkedMTU){this.emitError(x.MessageToBig,"Message too big for JSON channel");return}this._bufferedSend(n)}constructor(...e){super(...e),this.serialization=I.JSON,this.encoder=new TextEncoder,this.decoder=new TextDecoder,this.stringify=JSON.stringify,this.parse=JSON.parse}}class eZ extends eJ{get id(){return this._id}get options(){return this._options}get open(){return this._open}get socket(){return this._socket}get connections(){let e=Object.create(null);for(let[t,n]of this._connections)e[t]=n;return e}get destroyed(){return this._destroyed}get disconnected(){return this._disconnected}_createServerConnection(){let e=new eN(this._options.secure,this._options.host,this._options.port,this._options.path,this._options.key,this._options.pingInterval);return e.on(M.Message,e=>{this._handleMessage(e)}),e.on(M.Error,e=>{this._abort(E.SocketError,e)}),e.on(M.Disconnected,()=>{this.disconnected||(this.emitError(E.Network,"Lost connection to server."),this.disconnect())}),e.on(M.Close,()=>{this.disconnected||this._abort(E.SocketClosed,"Underlying socket is already closed.")}),e}_initialize(e){this._id=e,this.socket.start(e,this._options.token)}_handleMessage(e){let t=e.type,n=e.payload,r=e.src;switch(t){case O.Open:this._lastServerId=this.id,this._open=!0,this.emit("open",this.id);break;case O.Error:this._abort(E.ServerError,n.msg);break;case O.IdTaken:this._abort(E.UnavailableID,`ID "${this.id}" is taken`);break;case O.InvalidKey:this._abort(E.InvalidKey,`API KEY "${this._options.key}" is invalid`);break;case O.Leave:eI.log(`Received leave message from ${r}`),this._cleanupPeer(r),this._connections.delete(r);break;case O.Expire:this.emitError(E.PeerUnavailable,`Could not connect to peer ${r}`);break;case O.Offer:{let e=n.connectionId,t=this.getConnection(r,e);if(t&&(t.close(),eI.warn(`Offer received for existing Connection ID:${e}`)),n.type===w.Media){let i=new eW(r,this,{connectionId:e,_payload:n,metadata:n.metadata});t=i,this._addConnection(r,t),this.emit("call",i)}else if(n.type===w.Data){let i=new this._serializers[n.serialization](r,this,{connectionId:e,_payload:n,metadata:n.metadata,label:n.label,serialization:n.serialization,reliable:n.reliable});t=i,this._addConnection(r,t),this.emit("connection",i)}else{eI.warn(`Received malformed connection type:${n.type}`);return}for(let n of this._getMessages(e))t.handleMessage(n);break}default:{if(!n){eI.warn(`You received a malformed message from ${r} of type ${t}`);return}let i=n.connectionId,o=this.getConnection(r,i);o&&o.peerConnection?o.handleMessage(e):i?this._storeMessage(i,e):eI.warn("You received an unrecognized message:",e)}}}_storeMessage(e,t){this._lostMessages.has(e)||this._lostMessages.set(e,[]),this._lostMessages.get(e).push(t)}_getMessages(e){let t=this._lostMessages.get(e);return t?(this._lostMessages.delete(e),t):[]}connect(e,t={}){if(t={serialization:"default",...t},this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect, or call reconnect on this peer if you believe its ID to still be available."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}let n=new this._serializers[t.serialization](e,this,t);return this._addConnection(e,n),n}call(e,t,n={}){if(this.disconnected){eI.warn("You cannot connect to a new Peer because you called .disconnect() on this Peer and ended your connection with the server. You can create a new Peer to reconnect."),this.emitError(E.Disconnected,"Cannot connect to new Peer after disconnecting from server.");return}if(!t){eI.error("To call a peer, you must provide a stream from your browser's `getUserMedia`.");return}let r=new eW(e,this,{...n,_stream:t});return this._addConnection(e,r),r}_addConnection(e,t){eI.log(`add connection ${t.type}:${t.connectionId} to peerId:${e}`),this._connections.has(e)||this._connections.set(e,[]),this._connections.get(e).push(t)}_removeConnection(e){let t=this._connections.get(e.peer);if(t){let n=t.indexOf(e);-1!==n&&t.splice(n,1)}this._lostMessages.delete(e.connectionId)}getConnection(e,t){let n=this._connections.get(e);if(!n)return null;for(let e of n)if(e.connectionId===t)return e;return null}_delayedAbort(e,t){setTimeout(()=>{this._abort(e,t)},0)}_abort(e,t){eI.error("Aborting!"),this.emitError(e,t),this._lastServerId?this.disconnect():this.destroy()}destroy(){this.destroyed||(eI.log(`Destroy peer with ID:${this.id}`),this.disconnect(),this._cleanup(),this._destroyed=!0,this.emit("close"))}_cleanup(){for(let e of this._connections.keys())this._cleanupPeer(e),this._connections.delete(e);this.socket.removeAllListeners()}_cleanupPeer(e){let t=this._connections.get(e);if(t)for(let e of t)e.close()}disconnect(){if(this.disconnected)return;let e=this.id;eI.log(`Disconnect peer with ID:${e}`),this._disconnected=!0,this._open=!1,this.socket.close(),this._lastServerId=e,this._id=null,this.emit("disconnected",e)}reconnect(){if(this.disconnected&&!this.destroyed)eI.log(`Attempting reconnection to server with ID ${this._lastServerId}`),this._disconnected=!1,this._initialize(this._lastServerId);else if(this.destroyed)throw Error("This peer cannot reconnect to the server. It has already been destroyed.");else if(this.disconnected||this.open)throw Error(`Peer ${this.id} cannot reconnect because it is not disconnected from the server!`);else eI.error("In a hurry? We're still trying to make the initial connection!")}listAllPeers(e=e=>{}){this._api.listAllPeers().then(t=>e(t)).catch(e=>this._abort(E.ServerError,e))}constructor(e,t){let n;if(super(),this._serializers={raw:eq,json:eQ,binary:eX,"binary-utf8":eX,default:eX},this._id=null,this._lastServerId=null,this._destroyed=!1,this._disconnected=!1,this._open=!1,this._connections=new Map,this._lostMessages=new Map,e&&e.constructor==Object?t=e:e&&(n=e.toString()),t={debug:0,host:ex.CLOUD_HOST,port:ex.CLOUD_PORT,path:"/",key:eZ.DEFAULT_KEY,token:ex.randomToken(),config:ex.defaultConfig,referrerPolicy:"strict-origin-when-cross-origin",serializers:{},...t},this._options=t,this._serializers={...this._serializers,...this.options.serializers},"/"===this._options.host&&(this._options.host=window.location.hostname),this._options.path&&("/"!==this._options.path[0]&&(this._options.path="/"+this._options.path),"/"!==this._options.path[this._options.path.length-1]&&(this._options.path+="/")),void 0===this._options.secure&&this._options.host!==ex.CLOUD_HOST?this._options.secure=ex.isSecure():this._options.host==ex.CLOUD_HOST&&(this._options.secure=!0),this._options.logFunction&&eI.setLogFunction(this._options.logFunction),eI.logLevel=this._options.debug||0,this._api=new eH(t),this._socket=this._createServerConnection(),!ex.supports.audioVideo&&!ex.supports.data){this._delayedAbort(E.BrowserIncompatible,"The current browser does not support WebRTC");return}if(n&&!ex.validateId(n)){this._delayedAbort(E.InvalidID,`ID "${n}" is invalid`);return}n?this._initialize(n):this._api.retrieveId().then(e=>this._initialize(e)).catch(e=>this._abort(E.ServerError,e))}}eZ.DEFAULT_KEY="peerjs",window.peerjs={Peer:eZ,util:ex},window.Peer=eZ})();
 
+</script>
+<script>
+/* 30 m to 500 m, designed and climb-tested by make-mountain.js. Safe to edit by hand: one ledge per line. */
+const MOUNTAIN = {
+  top: 500,
+  zones: [{y:0,name:"Forest"},{y:75,name:"Cliffs"},{y:170,name:"Ice"},{y:280,name:"Storm"},{y:390,name:"Summit"}],
+  wind: [{y0:283,y1:389,power:8},{y0:420,y1:494,power:6}],
+  plats: [
+    {x0:6.2,x1:8.6,y:32.5,kind:"rock"},
+    {x0:8.3,x1:10.7,y:34.9,kind:"rock"},
+    {x0:6.2,x1:7.6,y:36.3,kind:"crumble"},
+    {x0:8,x1:10.5,y:37.7,kind:"rock"},
+    {x0:3.7,x1:6.4,y:38.8,kind:"rock"},
+    {x0:6,x1:8.7,y:41.2,kind:"rock"},
+    {x0:9,x1:11.3,y:45.1,kind:"rock",link:"vine",vine:0},
+    {x0:7.1,x1:8.5,y:46.5,kind:"crumble"},
+    {x0:8.7,x1:11.2,y:48,kind:"rock"},
+    {x0:4.8,x1:6.9,y:49.1,kind:"rock"},
+    {x0:7.2,x1:9.5,y:53,kind:"rock",link:"vine",vine:1},
+    {x0:2.3,x1:5.5,y:53.9,kind:"rock"},
+    {x0:0.5,x1:1.8,y:54.7,kind:"shroom"},
+    {x0:0.4,x1:3.3,y:57.6,kind:"rock"},
+    {x0:3.6,x1:6.2,y:61.5,kind:"rock",link:"vine",vine:2},
+    {x0:0.8,x1:3.3,y:63.8,kind:"rock"},
+    {x0:5.2,x1:7.3,y:64.8,kind:"rock"},
+    {x0:3.2,x1:5.6,y:67,kind:"rock"},
+    {x0:0.7,x1:2.9,y:69.3,kind:"rock"},
+    {x0:3.9,x1:6.8,y:70.7,kind:"rock"},
+    {x0:0.4,x1:2.8,y:72.1,kind:"rock"},
+    {x0:2.3,x1:5.2,y:74.3,kind:"rock"},
+    {x0:6.1,x1:11.5,y:75,kind:"camp"},
+    {x0:3.5,x1:5.4,y:75.9,kind:"lift",amp:1.8,w:1},
+    {x0:0.6,x1:3,y:78.9,kind:"rock"},
+    {x0:3.4,x1:4.9,y:80.3,kind:"crumble"},
+    {x0:0.6,x1:3,y:81.8,kind:"rock"},
+    {x0:3.4,x1:5.3,y:82.7,kind:"lift",amp:1.8,w:1.1},
+    {x0:0.6,x1:3,y:85.7,kind:"rock"},
+    {x0:4.6,x1:6.8,y:87,kind:"log",amp:1.2,w:1.1},
+    {x0:1.3,x1:3.3,y:88.3,kind:"rock"},
+    {x0:4,x1:5.2,y:89.7,kind:"crumble"},
+    {x0:0.9,x1:3.6,y:91,kind:"rock"},
+    {x0:0.7,x1:3.2,y:94.6,kind:"rock",link:"boost"},
+    {x0:5.2,x1:6.9,y:95.4,kind:"rock"},
+    {x0:7,x1:9.2,y:97.8,kind:"rock"},
+    {x0:9.5,x1:11.4,y:101.7,kind:"rock",link:"vine",vine:3},
+    {x0:7.8,x1:9.9,y:104,kind:"rock"},
+    {x0:5.2,x1:7.1,y:104.9,kind:"lift",amp:1.8,w:1.1},
+    {x0:7.5,x1:9.7,y:107.9,kind:"rock"},
+    {x0:10.2,x1:11.5,y:109.3,kind:"crumble"},
+    {x0:7.8,x1:9.6,y:110.6,kind:"rock"},
+    {x0:4,x1:6.2,y:111.4,kind:"rock"},
+    {x0:4.6,x1:7.4,y:115,kind:"rock",link:"boost"},
+    {x0:8,x1:10.5,y:116.2,kind:"rock"},
+    {x0:4,x1:6,y:117.2,kind:"rock"},
+    {x0:6,x1:8.3,y:119.8,kind:"rock"},
+    {x0:2.5,x1:4.2,y:120.7,kind:"rock"},
+    {x0:4.1,x1:6,y:123.1,kind:"rock"},
+    {x0:1.5,x1:3.4,y:124,kind:"lift",amp:1.8,w:1.3},
+    {x0:3.7,x1:5.4,y:127,kind:"rock"},
+    {x0:1.2,x1:3.4,y:130.9,kind:"rock",link:"vine",vine:4},
+    {x0:0.4,x1:3.1,y:134.5,kind:"rock",link:"boost"},
+    {x0:4.1,x1:6.3,y:135.8,kind:"rock"},
+    {x0:2,x1:3.3,y:137.2,kind:"crumble"},
+    {x0:3.8,x1:6.4,y:138.6,kind:"rock"},
+    {x0:1.4,x1:3.4,y:141.1,kind:"rock"},
+    {x0:4.5,x1:7.1,y:142.6,kind:"rock"},
+    {x0:0.4,x1:2.8,y:143.8,kind:"rock"},
+    {x0:3.5,x1:5.4,y:144.7,kind:"lift",amp:1.8,w:1.1},
+    {x0:1.3,x1:3.3,y:147.7,kind:"rock"},
+    {x0:3.2,x1:5.2,y:150.2,kind:"rock"},
+    {x0:6.9,x1:9.4,y:151.4,kind:"rock"},
+    {x0:4.6,x1:6.1,y:152.8,kind:"crumble"},
+    {x0:6.5,x1:9.1,y:154.1,kind:"rock"},
+    {x0:2.1,x1:4.6,y:155.2,kind:"rock"},
+    {x0:2.2,x1:4.3,y:158.8,kind:"rock",link:"boost"},
+    {x0:5,x1:7.5,y:160,kind:"rock"},
+    {x0:8.2,x1:10.8,y:161.5,kind:"rock"},
+    {x0:8.5,x1:10.4,y:165.1,kind:"rock",link:"boost"},
+    {x0:5.4,x1:7.2,y:166.7,kind:"rock"},
+    {x0:7.8,x1:10.5,y:168.2,kind:"rock"},
+    {x0:2.1,x1:7.5,y:170,kind:"camp"},
+    {x0:8.5,x1:11.5,y:171.4,kind:"rock",ice:true},
+    {x0:6.2,x1:8.1,y:172.3,kind:"lift",amp:1.8,w:1.2},
+    {x0:8.5,x1:11,y:175.3,kind:"rock"},
+    {x0:4.3,x1:6.6,y:176.1,kind:"rock",ice:true},
+    {x0:4.6,x1:7.6,y:179.7,kind:"rock",link:"boost"},
+    {x0:1.2,x1:4.1,y:182,kind:"rock",ice:true},
+    {x0:4.4,x1:7.5,y:185.9,kind:"rock",link:"vine",vine:5},
+    {x0:0.5,x1:2.7,y:186.9,kind:"rock",ice:true},
+    {x0:3.4,x1:5.7,y:188.2,kind:"rock",ice:true},
+    {x0:7.3,x1:9.5,y:189.5,kind:"log",amp:1.2,w:0.9},
+    {x0:3,x1:6,y:190.8,kind:"rock"},
+    {x0:0.7,x1:3.1,y:193.4,kind:"rock"},
+    {x0:2.9,x1:5.2,y:195.8,kind:"rock",ice:true},
+    {x0:0.6,x1:3,y:198.4,kind:"rock",ice:true},
+    {x0:3.6,x1:6.4,y:199.9,kind:"rock",ice:true},
+    {x0:1.6,x1:3.1,y:201.3,kind:"crumble"},
+    {x0:3.5,x1:6.1,y:202.7,kind:"rock"},
+    {x0:7.7,x1:9.9,y:204,kind:"log",amp:1.2,w:1},
+    {x0:3.7,x1:6.4,y:205.3,kind:"rock"},
+    {x0:1.3,x1:3.2,y:206.2,kind:"lift",amp:1.8,w:1.2},
+    {x0:3.6,x1:6.2,y:209.2,kind:"rock"},
+    {x0:0.5,x1:3.2,y:211.7,kind:"rock",ice:true},
+    {x0:4.1,x1:6.9,y:213.1,kind:"rock",ice:true},
+    {x0:7.5,x1:9.4,y:214,kind:"lift",amp:1.8,w:1.1},
+    {x0:4.7,x1:7,y:217,kind:"rock"},
+    {x0:7.5,x1:9,y:218.4,kind:"crumble"},
+    {x0:4.6,x1:6.9,y:219.7,kind:"rock"},
+    {x0:8.5,x1:10.7,y:221,kind:"log",amp:1.2,w:0.9},
+    {x0:4.8,x1:7.2,y:222.3,kind:"rock"},
+    {x0:8.5,x1:11.4,y:223.7,kind:"rock"},
+    {x0:6.3,x1:8.6,y:226.1,kind:"rock",ice:true},
+    {x0:2.5,x1:4.7,y:227.4,kind:"log",amp:1.2,w:0.9},
+    {x0:6,x1:8.4,y:228.7,kind:"rock"},
+    {x0:1.2,x1:3.9,y:229.8,kind:"rock",ice:true},
+    {x0:5,x1:7.9,y:231.4,kind:"rock",ice:true},
+    {x0:8.2,x1:10.8,y:235.3,kind:"rock",link:"vine",vine:6},
+    {x0:4.1,x1:6.4,y:236.1,kind:"rock"},
+    {x0:7,x1:10,y:237.5,kind:"rock"},
+    {x0:2,x1:5.1,y:238.4,kind:"rock",ice:true},
+    {x0:5.9,x1:9,y:240,kind:"rock"},
+    {x0:9,x1:11.4,y:242.6,kind:"rock",ice:true},
+    {x0:5.2,x1:7.4,y:243.9,kind:"log",amp:1.2,w:1},
+    {x0:8.7,x1:11.3,y:245.2,kind:"rock"},
+    {x0:6.4,x1:8.6,y:247.7,kind:"rock",ice:true},
+    {x0:4.3,x1:5.7,y:249.1,kind:"crumble"},
+    {x0:0.9,x1:3.9,y:250.4,kind:"rock"},
+    {x0:4.4,x1:7.4,y:251.7,kind:"rock",ice:true},
+    {x0:1.3,x1:3.9,y:254,kind:"rock"},
+    {x0:4.9,x1:7.2,y:255.3,kind:"rock",ice:true},
+    {x0:1.2,x1:4.3,y:256.7,kind:"rock"},
+    {x0:4.8,x1:6.2,y:258.1,kind:"crumble"},
+    {x0:1.7,x1:4.3,y:259.4,kind:"rock"},
+    {x0:4.1,x1:7.2,y:261.8,kind:"rock",ice:true},
+    {x0:0.5,x1:2.7,y:263.2,kind:"rock"},
+    {x0:0.4,x1:3.3,y:266.8,kind:"rock",link:"boost"},
+    {x0:3.9,x1:6.3,y:268.3,kind:"rock"},
+    {x0:7.9,x1:10.1,y:269.6,kind:"log",amp:1.2,w:0.8},
+    {x0:4.1,x1:6.6,y:270.9,kind:"rock"},
+    {x0:3.7,x1:6.4,y:274.5,kind:"rock",link:"boost"},
+    {x0:7.8,x1:10.9,y:276.1,kind:"rock"},
+    {x0:5.8,x1:8.1,y:278.4,kind:"rock"},
+    {x0:0.6,x1:6,y:280,kind:"camp"},
+    {x0:6.6,x1:8.8,y:282.6,kind:"rock"},
+    {x0:9.2,x1:10.5,y:284,kind:"crumble"},
+    {x0:6.2,x1:8.8,y:285.4,kind:"rock"},
+    {x0:2.7,x1:5.3,y:286.8,kind:"rock"},
+    {x0:7.3,x1:9.9,y:287.8,kind:"rock"},
+    {x0:4.7,x1:6.6,y:288.7,kind:"lift",amp:1.8,w:1.1},
+    {x0:7,x1:9.5,y:291.7,kind:"rock"},
+    {x0:4.9,x1:6.7,y:295.6,kind:"rock",link:"vine",vine:7},
+    {x0:7.2,x1:9.3,y:297.8,kind:"rock"},
+    {x0:3.9,x1:6,y:299.2,kind:"rock"},
+    {x0:7,x1:9.5,y:300.4,kind:"rock"},
+    {x0:9.1,x1:11.2,y:303.1,kind:"rock"},
+    {x0:7.3,x1:8.6,y:303.9,kind:"shroom"},
+    {x0:8,x1:10.3,y:306.8,kind:"rock"},
+    {x0:5.1,x1:7.8,y:309.3,kind:"rock"},
+    {x0:5.4,x1:7.4,y:312.9,kind:"rock",link:"boost"},
+    {x0:3.6,x1:4.9,y:313.7,kind:"shroom"},
+    {x0:2.1,x1:4,y:316.6,kind:"rock"},
+    {x0:5.9,x1:8.7,y:317.6,kind:"rock"},
+    {x0:2.8,x1:5,y:318.9,kind:"rock"},
+    {x0:0.8,x1:2.2,y:320.3,kind:"crumble"},
+    {x0:2.6,x1:5.3,y:321.7,kind:"rock"},
+    {x0:6,x1:7.9,y:322.6,kind:"lift",amp:1.8,w:1.1},
+    {x0:8.2,x1:10.6,y:325.6,kind:"rock"},
+    {x0:5.3,x1:8,y:328.3,kind:"rock"},
+    {x0:2.7,x1:4.6,y:329.2,kind:"lift",amp:1.8,w:1.2},
+    {x0:4.9,x1:7.2,y:332.2,kind:"rock"},
+    {x0:2,x1:4.6,y:336.1,kind:"rock",link:"vine",vine:8},
+    {x0:5.7,x1:8.2,y:337.6,kind:"rock"},
+    {x0:8.5,x1:10.7,y:341.5,kind:"rock",link:"vine",vine:9},
+    {x0:6.7,x1:8,y:342.3,kind:"shroom"},
+    {x0:5.1,x1:7.2,y:345.2,kind:"rock"},
+    {x0:7.5,x1:10.1,y:349.1,kind:"rock",link:"vine",vine:10},
+    {x0:5.7,x1:6.9,y:350.5,kind:"crumble"},
+    {x0:7.2,x1:9.4,y:351.9,kind:"rock"},
+    {x0:4.8,x1:6.8,y:354.1,kind:"rock"},
+    {x0:7.9,x1:10.3,y:355.5,kind:"rock"},
+    {x0:5.6,x1:7.6,y:359.4,kind:"rock",link:"vine",vine:11},
+    {x0:5.2,x1:7.1,y:363,kind:"rock",link:"boost"},
+    {x0:7.5,x1:10.1,y:364.6,kind:"rock"},
+    {x0:4.7,x1:6.9,y:366.9,kind:"rock"},
+    {x0:2.2,x1:4.4,y:370.8,kind:"rock",link:"vine",vine:12},
+    {x0:5,x1:6.9,y:372.3,kind:"rock"},
+    {x0:1.1,x1:3,y:373.2,kind:"rock"},
+    {x0:3.6,x1:5,y:374.6,kind:"crumble"},
+    {x0:0.8,x1:3.2,y:376.1,kind:"rock"},
+    {x0:3.7,x1:5,y:376.9,kind:"shroom"},
+    {x0:4.6,x1:6.5,y:379.8,kind:"rock"},
+    {x0:2.2,x1:4.1,y:380.7,kind:"lift",amp:1.8,w:1.3},
+    {x0:4.5,x1:6.9,y:383.7,kind:"rock"},
+    {x0:2.7,x1:4.7,y:386.3,kind:"rock"},
+    {x0:5.3,x1:7.1,y:387.9,kind:"rock"},
+    {x0:0.6,x1:6,y:390,kind:"camp"},
+    {x0:5.9,x1:7.4,y:392.7,kind:"rock"},
+    {x0:3.9,x1:5.1,y:394.1,kind:"crumble"},
+    {x0:1.1,x1:3.4,y:395.4,kind:"rock"},
+    {x0:4.5,x1:6.1,y:396.9,kind:"rock",ice:true},
+    {x0:0.7,x1:2.9,y:397.7,kind:"rock"},
+    {x0:3.5,x1:4.8,y:399.1,kind:"crumble"},
+    {x0:5.2,x1:7.4,y:400.6,kind:"rock"},
+    {x0:8.2,x1:9.7,y:402,kind:"crumble"},
+    {x0:9.9,x1:11.5,y:403.4,kind:"rock"},
+    {x0:6.8,x1:8.6,y:404.6,kind:"rock"},
+    {x0:9.2,x1:11.1,y:405.5,kind:"lift",amp:1.8,w:1},
+    {x0:6.6,x1:8.8,y:408.5,kind:"rock"},
+    {x0:9.5,x1:10.8,y:409.9,kind:"crumble"},
+    {x0:7.4,x1:9.1,y:411.4,kind:"rock"},
+    {x0:5.1,x1:7.1,y:414.1,kind:"rock"},
+    {x0:7.4,x1:8.9,y:416.3,kind:"rock"},
+    {x0:4.7,x1:6.9,y:418.8,kind:"rock"},
+    {x0:4.6,x1:6.8,y:422.4,kind:"rock",link:"boost"},
+    {x0:7.6,x1:9.3,y:423.7,kind:"rock",ice:true},
+    {x0:9.8,x1:11.1,y:425.1,kind:"crumble"},
+    {x0:7.3,x1:9.4,y:426.5,kind:"rock"},
+    {x0:4.9,x1:6.8,y:427.4,kind:"lift",amp:1.8,w:1.1},
+    {x0:7.1,x1:9.2,y:430.4,kind:"rock"},
+    {x0:3.3,x1:5.5,y:431.7,kind:"log",amp:1.2,w:1},
+    {x0:0.3,x1:2,y:433,kind:"rock"},
+    {x0:2.6,x1:4,y:434.4,kind:"crumble"},
+    {x0:4.3,x1:5.9,y:435.9,kind:"rock"},
+    {x0:2.6,x1:4.4,y:438.3,kind:"rock"},
+    {x0:5.4,x1:7.2,y:439.7,kind:"rock"},
+    {x0:2.9,x1:5.1,y:443.6,kind:"rock",link:"vine",vine:13},
+    {x0:5.8,x1:7.7,y:445.2,kind:"rock",ice:true},
+    {x0:4,x1:5.3,y:446.6,kind:"crumble"},
+    {x0:1.5,x1:3.5,y:448,kind:"rock"},
+    {x0:1.5,x1:3.3,y:451.6,kind:"rock",link:"boost"},
+    {x0:3.5,x1:5.3,y:454.2,kind:"rock"},
+    {x0:1,x1:2.7,y:455.8,kind:"rock",ice:true},
+    {x0:4.7,x1:6.5,y:456.6,kind:"rock"},
+    {x0:6.9,x1:8.9,y:459,kind:"rock"},
+    {x0:6.2,x1:8.5,y:462.6,kind:"rock",link:"boost"},
+    {x0:2.4,x1:4.6,y:463.9,kind:"log",amp:1.2,w:0.9},
+    {x0:5.9,x1:7.7,y:465.2,kind:"rock"},
+    {x0:8.2,x1:9.4,y:466.6,kind:"crumble"},
+    {x0:5.6,x1:7.9,y:468,kind:"rock"},
+    {x0:9.5,x1:11.1,y:468.8,kind:"rock"},
+    {x0:7.4,x1:8.7,y:470.2,kind:"crumble"},
+    {x0:5,x1:6.9,y:471.6,kind:"rock"},
+    {x0:8.5,x1:10.7,y:472.9,kind:"log",amp:1.2,w:0.8},
+    {x0:5.6,x1:7.2,y:474.2,kind:"rock"},
+    {x0:7.5,x1:9.5,y:478.1,kind:"rock",link:"vine",vine:14},
+    {x0:5.7,x1:7,y:478.9,kind:"shroom"},
+    {x0:4.6,x1:6.5,y:481.8,kind:"rock"},
+    {x0:6.8,x1:9,y:485.7,kind:"rock",link:"vine",vine:15},
+    {x0:8.9,x1:11.1,y:488.3,kind:"rock",ice:true},
+    {x0:6.8,x1:8.3,y:489.7,kind:"crumble"},
+    {x0:8.9,x1:10.4,y:491.1,kind:"rock"},
+    {x0:7.1,x1:8.4,y:491.9,kind:"shroom"},
+    {x0:5.5,x1:7.6,y:494.8,kind:"rock"},
+    {x0:2.3,x1:4.2,y:496.2,kind:"rock"},
+    {x0:5.2,x1:6.7,y:497.6,kind:"rock",ice:true},
+    {x0:0.6,x1:6,y:500,kind:"camp"}
+  ],
+  vines: [
+    {x0:7.4,x1:8.7,y0:41.8,y1:45},
+    {x0:5.6,x1:6.9,y0:49.7,y1:52.9},
+    {x0:2,x1:3.3,y0:58.2,y1:61.4},
+    {x0:7.9,x1:9.2,y0:98.4,y1:101.6},
+    {x0:3.7,x1:5,y0:127.6,y1:130.8},
+    {x0:2.8,x1:4.1,y0:182.6,y1:185.8},
+    {x0:6.6,x1:7.9,y0:232,y1:235.2},
+    {x0:7,x1:8.3,y0:292.3,y1:295.5},
+    {x0:4.9,x1:6.2,y0:332.8,y1:336},
+    {x0:6.9,x1:8.2,y0:338.2,y1:341.4},
+    {x0:5.9,x1:7.2,y0:345.8,y1:349},
+    {x0:7.9,x1:9.2,y0:356.1,y1:359.3},
+    {x0:4.7,x1:6,y0:367.5,y1:370.7},
+    {x0:5.4,x1:6.7,y0:440.3,y1:443.5},
+    {x0:5.9,x1:7.2,y0:474.8,y1:478},
+    {x0:5.2,x1:6.5,y0:482.4,y1:485.6}
+  ],
+};
+if (typeof module !== 'undefined') module.exports = { MOUNTAIN };
 </script>
 <script>
 /* The mountain, bottom to top. Units are metres; y is the top of a ledge.
@@ -152,16 +470,16 @@ const LEVEL = {
     { x0: 0.8, x1: 6.2, y: 30.0, kind: 'camp' },
   ],
   vines: [{ x0: 0.4, x1: 1.7, y0: 8.9, y1: 12.1 }],
-  hints: {
-    0: { touch: 'Slide your left thumb to move. Tap Jump to climb.', keys: 'Arrows or WASD to move. Space to jump.' },
-    3: { touch: 'Too high? Jump, hold Grab near the edge, then push up.', keys: 'Too high? Jump, hold K near the edge, then press up.' },
-    5: { touch: 'Hold Grab on the vines and push up.', keys: 'Hold K on the vines and press up.' },
-    6: { touch: 'Too high for one. Jump on your partner’s head, then jump and grab.', keys: 'Too high for one. Jump on your partner’s head, then jump and hold K.' },
-    7: { touch: 'Hold Grab to brace, and push up to haul your partner.', keys: 'Hold K to brace, and press up to haul your partner.' },
-    8: { touch: 'Cracked planks drop. Don’t hang around.', keys: 'Cracked planks drop. Don’t hang around.' },
-    11: { touch: 'Mushrooms bounce.', keys: 'Mushrooms bounce.' },
-  },
+  wind: [],
+  zones: [{ y: 0, name: 'Forest' }],
 };
+// the rest of the mountain, above the tutorial
+(() => {
+  const M = typeof MOUNTAIN !== 'undefined' ? MOUNTAIN : (() => { try { return require('./mountain.js').MOUNTAIN; } catch { return null; } })();
+  if (!M) return; const v0 = LEVEL.vines.length;
+  LEVEL.plats.push(...M.plats.map(P => 'vine' in P ? { ...P, vine: P.vine + v0 } : P)); LEVEL.vines.push(...M.vines);
+  LEVEL.wind = M.wind; LEVEL.zones = M.zones; LEVEL.top = M.top;
+})();
 if (typeof module !== 'undefined') module.exports = { LEVEL };
 </script>
 <script>
@@ -173,13 +491,27 @@ const SIM = (() => {
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
   const man = x => ({ x, y: 0, vx: 0, vy: 0, face: 1, mode: 'ground', on: 0, last: 0, lip: -1, vine: -1, sta: 100, tired: false,
-    buf: 0, coy: 0, lock: 0, drop: 0, pj: false, cut: false, hang: 0, dang: 0, best: 0, peak: 0, load: false });
-  const create = () => ({ t: 0, p: [man(4.6), man(3.2)], len: ROPE, taut: false, reel: false, cr: LV.plats.map(() => 0),
+    buf: 0, coy: 0, lock: 0, drop: 0, pj: false, cut: false, hang: 0, dang: 0, best: 0, coins: 0, mark: 0, peak: 0, load: false });
+  const create = () => ({ t: 0, p: [man(4.6), man(3.2)], len: ROPE, taut: false, reel: false, cr: {},
     falls: 0, worst: 0, saves: 0, done: false });
 
   function plat(S, i, t = S.t) {
-    const P = LV.plats[i], d = P.kind === 'log' ? P.amp * Math.sin(t * P.w) : 0;
-    return { x0: P.x0 + d, x1: P.x1 + d, y: P.y, kind: P.kind, solid: !(P.kind === 'crumble' && S.cr[i] > CRACK) };
+    const P = LV.plats[i], d = P.kind === 'log' ? P.amp * Math.sin(t * P.w) : 0, u = P.kind === 'lift' ? P.amp * (1 - Math.cos(t * P.w)) / 2 : 0;
+    return { x0: P.x0 + d, x1: P.x1 + d, y: P.y + u, kind: P.kind, ice: !!P.ice, solid: !(P.kind === 'crumble' && S.cr[i] > CRACK) };
+  }
+  // ledges sorted into 4 m bands, so a 500 m mountain costs no more than a 30 m one
+  let bands = [];
+  function index() { bands = []; LV.plats.forEach((P, i) => { const hi = P.y + (P.kind === 'lift' ? P.amp : 0); for (let b = Math.max(0, Math.floor((P.y - 3) / 4)); b <= Math.floor((hi + 3) / 4); b++) (bands[b] ||= []).push(i); }); }
+  const near = y => bands[Math.max(0, Math.floor(y / 4))] || [];
+  index();
+
+  // storm gusts: calm, then a warning, then a shove. Worked out from the clock so both phones agree.
+  const CYCLE = 6.5, WARN = 3.9, BLOW = 4.7;
+  function wind(t, y) {
+    const Z = LV.wind?.find(w => y >= w.y0 && y < w.y1); if (!Z) return { f: 0, warn: false, dir: 0, calm: 99 };
+    const n = Math.floor(t / CYCLE), u = t - n * CYCLE, dir = (n * 7 + (n >> 2)) % 3 === 0 ? -1 : (n & 1 ? 1 : -1);
+    const e = u < BLOW ? 0 : Math.min(1, (u - BLOW) * 4, (CYCLE - u) * 4);
+    return { f: e * dir * Z.power, warn: u >= WARN && u < BLOW, dir, calm: Math.max(0, WARN - u) };
   }
   const fixed = p => p.mode === 'brace' || p.mode === 'lip' || p.mode === 'vine';
   const stood = p => p.mode === 'ground' || p.mode === 'brace';
@@ -187,12 +519,11 @@ const SIM = (() => {
   function step(S, inp) {
     const ev = [];
     S.t += DT;
-    LV.plats.forEach((P, i) => {
-      if (P.kind !== 'crumble' || !S.cr[i]) return;
-      const was = S.cr[i]; S.cr[i] += DT;
+    for (const i in S.cr) {
+      const P = LV.plats[i], was = S.cr[i]; S.cr[i] += DT;
       if (was <= CRACK && S.cr[i] > CRACK) ev.push({ k: 'crumble', x: (P.x0 + P.x1) / 2, y: P.y });
-      if (S.cr[i] > CRACK + GONE) S.cr[i] = 0;
-    });
+      if (S.cr[i] > CRACK + GONE) delete S.cr[i];
+    }
     const y0 = S.p.map(p => p.y), x0 = S.p.map(p => p.x);
 
     S.p.forEach((p, i) => {
@@ -202,7 +533,7 @@ const SIM = (() => {
       p.lock = Math.max(0, p.lock - DT); p.drop = Math.max(0, p.drop - DT);
       p.coy = Math.max(0, p.coy - DT);
       if (Math.abs(I.x) > 0.2) p.face = Math.sign(I.x);
-      const grab = I.grab && !p.tired && p.lock <= 0;
+      const grab = I.grab && !p.tired && p.lock <= 0, gust = wind(S.t, p.y).f;
 
       if (p.mode === 'brace' && !grab) p.mode = 'ground';
       if (p.mode === 'ground' && grab && p.on >= 0) { p.mode = 'brace'; ev.push({ k: 'grab', i }); }
@@ -231,7 +562,8 @@ const SIM = (() => {
       }
 
       if (p.mode === 'ground') {
-        const want = I.x * RUN, a = (p.load && !I.x ? 3 : p.load ? 22 : 55) * DT;
+        const ice = p.on >= 0 && LV.plats[p.on].ice;
+        const want = I.x * RUN + gust * 0.13, a = (p.load && !I.x ? 3 : ice ? (I.x ? 13 : 4) : p.load ? 22 : 55) * DT;
         p.vx += clamp(want - p.vx, -a, a); p.vy = 0;
       } else if (p.mode === 'brace') { p.vx = p.vy = 0; }
       else if (p.mode === 'air') {
@@ -241,6 +573,7 @@ const SIM = (() => {
           if (p.vx * Math.sign(I.x) < cap * Math.abs(I.x)) p.vx += Math.sign(I.x) * a;
         } else if (!dang) p.vx *= 0.96;
         if (dang) p.vx *= 0.997;
+        if (gust && Math.abs(p.vx + gust * DT) < 8) p.vx += gust * DT;
         if (!I.jump && p.vy > 0 && !p.cut) { p.vy *= 0.5; p.cut = true; }
         p.vy = Math.max(-17, p.vy - G * (p.vy < 0 ? 1.12 : 1) * DT);
       }
@@ -255,8 +588,8 @@ const SIM = (() => {
         const cy = p.y + WAIST, hy = p.y + HAND;
         const v = LV.vines.findIndex(V => p.x > V.x0 && p.x < V.x1 && cy > V.y0 && cy < V.y1 - 0.1);
         if (v >= 0) { p.mode = 'vine'; p.vine = v; p.vx = p.vy = 0; ev.push({ k: 'grab', i }); }
-        else for (let k = 1; k < LV.plats.length; k++) {
-          const P = plat(S, k);
+        else for (const k of near(p.y)) {
+          if (!k) continue; const P = plat(S, k);
           if (P.kind === 'shroom' || !P.solid || p.x < P.x0 - 0.42 || p.x > P.x1 + 0.42 || P.y > hy + 0.1 || P.y < hy - 0.5) continue;
           p.mode = 'lip'; p.lip = k; p.hang = 0; p.vx = p.vy = 0; p.y = P.y - HAND; ev.push({ k: 'grab', i });
           if (P.kind === 'crumble' && !S.cr[k]) S.cr[k] = DT;
@@ -283,10 +616,10 @@ const SIM = (() => {
           else p.y = P.y;
         }
       }
-      if (p.mode === 'air' && p.y <= y0[i] + 1e-6) {
-        for (let k = 0; k < LV.plats.length; k++) {
-          const P = plat(S, k);
-          if (!P.solid || p.x < P.x0 - 0.25 || p.x > P.x1 + 0.25 || y0[i] < P.y - 0.001 || p.y > P.y) continue;
+      if (p.mode === 'air' && (p.vy <= 0 || p.y <= y0[i] + 1e-6)) {
+        for (const k of near(p.y)) {
+          const P = plat(S, k), was = P.kind === 'lift' ? plat(S, k, S.t - DT).y : P.y;
+          if (!P.solid || p.x < P.x0 - 0.25 || p.x > P.x1 + 0.25 || y0[i] < was - 0.001 || p.y > P.y) continue;
           if (p.drop > 0 && k === p.last) continue;
           land(S, p, i, k, P, inp[i], ev); break;
         }
@@ -304,7 +637,12 @@ const SIM = (() => {
       else if (stood(p)) p.sta = Math.min(100, p.sta + 45 * DT);
       if (p.tired && p.sta > 35) p.tired = false;
 
-      if (stood(p) && Math.floor(p.y + 0.01) > p.best) { p.best = Math.min(LV.top, Math.floor(p.y + 0.01)); ev.push({ k: 'coin', i }); }
+      // Coins follow your height: one per metre up, one back per metre lost. A metre never pays twice, so nothing can be farmed.
+      if (stood(p) && p.on >= 0 && LV.plats[p.on].kind !== 'lift') {
+        const h = Math.min(LV.top, Math.floor(p.y + 0.01)); p.best = Math.max(p.best, h);
+        if (h > p.mark) { const n = h - p.mark; p.coins += n; p.mark = h; ev.push({ k: 'coin', i, n }); }
+        else if (h < p.mark && p.coins > 0) { const n = Math.min(p.coins, p.mark - h); p.coins -= n; p.mark -= n; ev.push({ k: 'lose', i, n }); }
+      }
     });
     if (!S.done && S.p.every(p => stood(p) && p.y >= LV.top - 0.01)) { S.done = true; ev.push({ k: 'done' }); }
     return ev;
@@ -377,9 +715,70 @@ const SIM = (() => {
     if (S.taut && !was && hit > 3) ev.push({ k: 'taut', v: hit });
   }
 
-  return { create, step, plat, fixed, stood, DT, ROPE, WAIST, HAND, CRACK, GONE, LV };
+  return { create, step, plat, index, wind, fixed, stood, DT, ROPE, WAIST, HAND, CRACK, GONE, LV };
 })();
 if (typeof module !== 'undefined') module.exports = SIM;
+</script>
+<script>
+/* The first 30 m teach the game, one thing at a time. What it says depends only on where you are and what is going on,
+   so it still makes sense after a fall, with a bot, or with a friend. Above 30 m only new dangers get a line. */
+const TUTOR = (() => {
+  const sim = typeof SIM !== 'undefined' ? SIM : require('./sim.js'), LV = sim.LV, CAMP = 16, OF = 10;
+  const WORDS = {
+    touch: { J: 'Jump', G: 'Grab', U: 'push up', W: 'Slide your left thumb to walk' },
+    keys: { J: 'Space', G: 'K', U: 'hold W', W: 'Press A and D to walk' },
+    duo: { J: 'jump', G: 'grab', U: 'hold up', W: 'Walk with A and D, or the arrow keys' },
+  };
+  // where you stand -> [lesson, words, which control to light up, ledge to point at]
+  const AT = {
+    0: [1, '{W}. Then press {J} to hop onto the ledge.', ['stick', 'jump'], 1],
+    1: [2, 'Hold {J} longer to go higher.', ['jump'], 2],
+    2: [3, 'Every meter up is a coin. Fall, and you lose a coin for every meter you drop.', [], 3],
+    3: [4, 'Too high to jump. Jump, then hold {G} to catch the edge.', ['jump', 'grab'], 4],
+    4: [5, 'You two share one short rope. Stay close, and take turns.', [], 5],
+    5: [6, 'Jump into the vines and hold {G}. Then {U} to climb.', ['jump', 'grab'], 6],
+    6: [7, 'Too high for one. Jump onto your partner’s head, then jump again.', ['jump'], 7],
+    7: [8, 'That plank breaks when you stand on it. Hop on, then straight off.', ['jump'], 8],
+    8: [8, 'Keep moving! It’s breaking!', ['jump'], 9],
+    9: [9, 'The log swings. Wait until it comes close, then jump.', ['jump'], 10],
+    10: [9, 'Ride it over, then hop off.', ['jump'], 11],
+    11: [10, 'Land on the mushroom to bounce way up.', ['jump'], 12],
+    12: [10, 'Steer to the branch while you’re in the air.', ['stick'], 13],
+    13: [10, 'Hanging on tires you out. Watch the green ring by your climber.', [], 14],
+    14: [10, 'One more breaking plank, then camp. Go one at a time.', ['jump'], 15],
+    15: [10, 'Go, go! Camp is right there!', ['jump', 'grab'], 16],
+  };
+  const say = (t, how) => t.replace(/\{(\w)\}/g, (_, k) => WORDS[how][k]).replace(/(^|[.!] )(\w)/g, (_, a, c) => a + c.toUpperCase());
+
+  /* o: { how, teach, seen (a Set that remembers one-time lines) } -> null or { id, n, text, press, to } */
+  function now(S, me, o) {
+    const p = S.p[me], q = S.p[1 - me], up = sim.stood(p), out = (id, text, press = [], n = 0, to = 0) => ({ id, text: say(text, o.how), press, n, to });
+    const W = sim.wind(S.t, p.y);
+    // a partner in trouble comes first, at any height
+    if (q.dang > 0.05 && up) return sim.fixed(p) ? (o.teach ? out('haul', 'You’ve got them! {U} to pull them in.', ['stick', 'grab']) : null) : out('catch', 'Your partner is falling! Hold {G}!', ['grab']);
+    const k = Math.floor(S.t / 6.5);
+    if (up && W.warn && p.mode !== 'brace') { o.seen.add('gust' + k); if ([...o.seen].filter(s => s.startsWith('gust')).length < 7) return out('wind', 'Big wind coming! Hold {G}!', ['grab']); }
+    if (o.teach && p.last < CAMP && p.y < 29.9) {
+      if (p.dang > 0.05) return sim.fixed(q) ? out('dangle', 'Your partner has you. {U} to climb the rope.', ['stick']) : out('dangle2', 'You’re hanging on the rope! Your partner has to hold {G}.');
+      if (p.tired && !up) return out('tired', 'Your grip ran out. Rest on a ledge and it comes back.');
+      if (p.mode === 'lip') return out('lip', '{U} to climb over the edge.', ['stick']);
+      if (p.mode === 'vine') return out('vine', 'Keep holding {G}, and {U}.', ['stick', 'grab'], 6);
+      const at = Math.max(0, p.last), theirs = Math.max(0, q.last);
+      if (at === 7 && theirs === 6 && up) return out('anchor', 'Now help your partner. Hold {G}, and when they jump, {U} to pull.', ['grab', 'stick'], 7);
+      if (at === 6 && theirs === 7) return out('hoist', 'Jump, then {U} while your partner holds {G}.', ['jump', 'stick'], 7, 7);
+      if (up && at > theirs + 1) return out('ahead', 'Your partner is behind. Wait, and hold {G} in case they slip.', ['grab']);
+      const a = AT[at]; return a ? out('at' + at, a[1], a[2], a[0], a[3]) : null;
+    }
+    if (up && p.on > CAMP) { // the first time you meet something new
+      const N = LV.plats[p.on + 1], P = LV.plats[p.on];
+      const line = P.ice && !o.seen.has('ice') ? ['ice', 'Ice! You’ll slide. Hold {G} to stop dead.', ['grab']] : N?.kind === 'lift' && !o.seen.has('lift') ? ['lift', 'That platform rides up and down. Get on low, get off high.', []] : null;
+      if (line) return out(...line);
+    }
+    return null;
+  }
+  return { now, CAMP, OF, AT };
+})();
+if (typeof module !== 'undefined') module.exports = TUTOR;
 </script>
 <script>
 /* The stand-in partner. It follows, offers its head, braces when you slip, and is a little slow to react. */
@@ -393,7 +792,7 @@ const BOT = (() => {
 
   function toward(S, p, from, to, I) { // drive one hop between neighbouring ledges
     const A = sim.plat(S, from), B = sim.plat(S, to), R = LV.plats[to], gap = B.y - A.y;
-    const V = R.link === 'vine' ? LV.vines[R.vine] : null;
+    const V = R.link === 'vine' ? LV.vines[R.vine] : null, slick = A.ice && sim.stood(p) ? p.vx * 0.55 : 0;
     if (sim.stood(p)) {
       let tx;
       if (V) tx = clamp((V.x0 + V.x1) / 2, A.x0 + 0.1, A.x1);
@@ -403,12 +802,14 @@ const BOT = (() => {
       }
       const dx = tx - p.x;
       const far = Math.max(B.x0 - p.x, p.x - B.x1, 0);
-      if (Math.abs(dx) > 0.14) I.x = clamp(dx * 3, -1, 1);
+      if (Math.abs(dx) > (A.ice ? 0.3 : 0.14)) I.x = clamp(dx * 3 - slick, -1, 1);
+      else if (sim.wind(S.t, p.y).calm < 1.1 && A.kind !== 'crumble') I.x = clamp(-slick, -1, 1);
+      else if ((A.kind === 'lift' || B.kind === 'lift') && (gap > 1.65 || gap < -0.8)) I.x = 0; // let it come to us
       else if (V || far < (gap > 1.75 ? 2 : 2.4)) { I.jump = !p.pj; I.x = V ? 0 : Math.sign(clamp(p.x, B.x0 + 0.3, B.x1 - 0.3) - p.x); }
       return;
     }
     if (p.mode === 'lip') { I.grab = true; I.y = 1; return; }
-    if (p.mode === 'vine') { I.grab = true; I.y = 1; I.x = p.y + 0.5 > V?.y1 - 0.3 ? 1 : 0; return; }
+    if (p.mode === 'vine') { I.grab = true; I.y = 1; I.x = V && p.y + 0.5 > V.y1 - 0.3 ? Math.sign(B.x0 + B.x1 - V.x0 - V.x1) : 0; return; }
     I.jump = p.vy > 0;
     if (V && p.y < B.y - 0.8) {
       const cx = (V.x0 + V.x1) / 2; I.x = clamp((cx - p.x) * 3, -1, 1); I.grab = true; return;
@@ -422,6 +823,9 @@ const BOT = (() => {
     const p = S.p[i], q = S.p[1 - i], I = none(), dt = sim.DT, N = LV.plats.length;
     m.sayT += dt; if (m.sayT > 2.2) m.say = '';
     const at = p.on === -2 ? q.last : p.last, qat = q.on === -2 ? p.last : q.last;
+
+    const g = sim.wind(S.t, p.y); // hunker down in a gust
+    if (sim.stood(p) && p.on >= 0 && (g.f || g.warn) && LV.plats[p.on].kind !== 'crumble') { I.grab = true; if (q.dang > 0) I.y = 1; else if (g.warn && !m.lead) say(m, 'Hold on!'); return I; }
 
     // partner in trouble: brace after a short, human delay
     const slip = q.mode === 'air' && (q.dang > 0 || (q.vy < -7 && q.y < p.y));
@@ -449,21 +853,24 @@ const BOT = (() => {
 
     const next = at + 1, onHead = p.on === -2;
     const hop = to => { m.goal = to; toward(S, p, at, to, I); };
+    const ready = to => { toward(S, p, at, to, I); if (I.jump || p.pj) I.x = LV.plats[at].ice ? clamp(-p.vx * 0.55, -1, 1) : 0; I.jump = false; m.goal = -1; }; // stand at the take-off spot, but don't lean into the gap
 
     if (m.lead) { // used by the tests to stand in for a player
       if (next >= N) { I.grab = true; I.y = qat < at ? 1 : 0; return I; }
       const L = LV.plats[next];
       if (qat < at && (LV.plats[at].link === 'boost' || q.dang > 0)) { I.grab = true; I.y = 1; return I; }
       const B = sim.plat(S, next), bx = clamp(q.x, B.x0, B.x1);
+      if (L.link === 'boost' && qat > at) { if (sim.fixed(q) && q.y > p.y + 1) { I.jump = !p.pj; I.y = 1; } return I; } // partner is already up: get pulled
       if (L.link === 'boost') {
         if (onHead) { m.goal = next; I.jump = !p.pj; return I; }
         if (qat !== at || !sim.stood(q)) return I;
-        const e = q.x - p.x; I.x = Math.abs(e) > 0.12 ? clamp(e * 3, -1, 1) : 0;
+        const e = q.x - p.x, sl = LV.plats[at].ice ? p.vx * 0.55 : 0; I.x = Math.abs(e) > 0.12 ? clamp(e * 3 - sl, -1, 1) : 0;
         if (Math.abs(e) < 0.2 && Math.abs(q.vx) < 0.2 && Math.abs(p.vx) < 0.3) I.jump = !p.pj;
         return I;
       }
+      if (S.taut && qat < at && sim.stood(q)) { const A = sim.plat(S, at); I.x = Math.sign(clamp(q.x, A.x0 + 0.3, A.x1 - 0.3) - p.x) * (Math.abs(q.x - p.x) > 0.3 ? 0.6 : 0); return I; } // give them slack
       if (Math.hypot(bx - q.x, B.y - q.y) < 4.2 && LV.plats[qat].kind !== 'crumble') hop(next);
-      else { hop(next); I.jump = false; m.goal = -1; }
+      else ready(next);
       return I;
     }
 
@@ -477,16 +884,24 @@ const BOT = (() => {
       const steady = q.mode !== 'air' || LV.plats[at].kind === 'crumble' || (LV.plats[qat].kind === 'shroom' && next < qat);
       m.wait = steady ? m.wait + dt : 0;
       if (m.wait > 0.25 && !S.cr[next]) hop(next);
-      else { hop(next); I.jump = false; m.goal = -1; } // wait at the take-off spot
+      else ready(next);
+      m.tight = S.taut && q.mode !== 'air' && Math.abs(p.vx) < 0.6 ? (m.tight || 0) + dt : 0; if (m.tight > 0.8) say(m, 'Come closer!');
       return I;
     }
     m.wait = 0;
     if (at === qat) {
+      if (onHead) { // landed on your shoulders: hop down on the roomier side
+        const A = sim.plat(S, at); I.x = (A.x0 + A.x1) / 2 > q.x ? 1 : -1; return I;
+      }
+      const A0 = sim.plat(S, at), N0 = next < N ? sim.plat(S, next) : null;
+      if (N0 && LV.plats[next].link !== 'boost' && !onHead && Math.hypot(clamp(p.x, N0.x0, N0.x1) - p.x, N0.y - p.y) > 3.95) { // leave you enough rope for the next move
+        const e = clamp(clamp(p.x, N0.x0, N0.x1), A0.x0 + 0.3, A0.x1 - 0.3) - p.x; if (Math.abs(e) > 0.15) { I.x = clamp(e * 3 - (A0.ice ? p.vx * 0.55 : 0), -1, 1); return I; }
+      }
       if (next < N && LV.plats[next].link === 'boost') {
         const A = sim.plat(S, at), B = sim.plat(S, next), tx = (Math.max(A.x0, B.x0) + Math.min(A.x1, B.x1)) / 2;
-        const e = tx - p.x; if (Math.abs(e) > 0.12) I.x = clamp(e * 3, -1, 1); else if (stoodStill(q)) say(m, 'Hop on!');
+        const e = tx - p.x, sl = A.ice ? p.vx * 0.55 : 0; if (Math.abs(e) > 0.12) I.x = clamp(e * 3 - sl, -1, 1); else if (stoodStill(q)) say(m, 'Hop on!');
       } else if (q.on !== -2 && !onHead && sim.stood(q)) { // stay close enough to leave slack in the rope
-        const A = sim.plat(S, at), e = clamp(q.x, A.x0 + 0.3, A.x1 - 0.3) - p.x; if (Math.abs(e) > 1.2) I.x = clamp(e, -1, 1);
+        const A = sim.plat(S, at), e = clamp(q.x, A.x0 + 0.3, A.x1 - 0.3) - p.x; if (Math.abs(e) > 1.2) I.x = clamp(e - (A.ice ? p.vx * 0.5 : 0), -1, 1);
       }
       return I;
     }
@@ -524,6 +939,23 @@ const ART = (() => {
   }
   function tuft(g, x, y, s, c) { for (let i = -2; i <= 2; i++) leaf(g, x + i * 0.05 * s, y, 0.34 * s * (1 - Math.abs(i) * 0.15), -Math.PI / 2 + i * 0.34, c); }
 
+  // ---------- how each part of the mountain looks ----------
+  // rock: [base, shade, stone, light stone, crack, outline, edge light]; top: what grows or lies on a ledge; body: the ledge itself
+  const LOOK = {
+    Forest: { sky: ['#c9eecb', '#fbeeb0', '#ffdf94'], rock: ['#c4bd8a', '#a8a673', '#b3ae7a', '#d2cc9c', '#8f8d5e', '#6f7247', '#ecebbd'], top: ['#6fae35', '#a6d64c', '#5a9a2c', '#8cc63f'], body: ['#8b7560', '#6a5749', '#a68e72', '#4e4039'], ray: 0.17 },
+    Cliffs: { sky: ['#8ad4ee', '#ffe6b8', '#ffc58c'], rock: ['#dca76f', '#c08a57', '#cd9860', '#efc48f', '#a2714a', '#875a36', '#ffe6bd'], top: ['#c7ae35', '#efdc6d', '#a28a24', '#dcc64f'], body: ['#a8674a', '#7f4a38', '#c78a65', '#5d3428'], ray: 0.12 },
+    Ice: { sky: ['#79c0ea', '#c9ecfa', '#f2fbff'], rock: ['#a8cfe3', '#86b3d0', '#97c2da', '#cde8f4', '#6b9cba', '#50809f', '#ffffff'], top: ['#ffffff', '#d5eefa', '#e6f6fd', '#ffffff'], body: ['#7391ab', '#54728d', '#96b3c8', '#3d566d'], ray: 0 },
+    Storm: { sky: ['#36425c', '#5a6b85', '#8a94a4'], rock: ['#7d8797', '#626c7d', '#717b8c', '#949fb0', '#4b5464', '#383f4e', '#b4bfcf'], top: ['#4f8f63', '#86bd7d', '#3f7a52', '#6aa86d'], body: ['#64616f', '#474552', '#827e90', '#302e39'], ray: 0 },
+    Summit: { sky: ['#232a63', '#7d5aa0', '#ff9a72'], rock: ['#9187bb', '#736a9f', '#837aae', '#b0a6d3', '#5a5285', '#443d6b', '#ffdcc6'], top: ['#fff6ef', '#ffd9c6', '#ffeadf', '#fffaf5'], body: ['#6d6394', '#50487a', '#8f84b6', '#383058'], ray: 0 },
+  };
+  const ZN = LV.zones.map(z => z.name), zoneAt = y => { let k = 0; LV.zones.forEach((z, i) => { if (y >= z.y - 0.01) k = i; }); return k; };
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), mixC = (a, b, t) => { const A = hex(a), B = hex(b); return `rgb(${A.map((v, i) => Math.round(lerp(v, B[i], t))).join()})`; };
+  function blend(y) { // [zone, next zone, how far between them], changing over 10 m around each border
+    const k = zoneAt(y), up = LV.zones[k + 1], lo = LV.zones[k];
+    if (up && up.y - y < 5) return [k, k + 1, 0.5 - (up.y - y) / 10]; if (k && y - lo.y < 5) return [k - 1, k, 0.5 + (y - lo.y) / 10]; return [k, k, 0];
+  }
+  const tint = (y, part, i) => { const [a, b, t] = blend(y); return mixC(LOOK[ZN[a]][part][i], LOOK[ZN[b]][part][i], t); };
+
   // ---------- ledges ----------
   const PAD = 1.3;
   function mossTop(g, w, R, a, b) {
@@ -533,20 +965,27 @@ const ART = (() => {
     g.beginPath(); g.moveTo(0.12, 0.05); g.quadraticCurveTo(w / 2, -0.01, w - 0.3, 0.06); line(g, b, 0.07);
   }
   const make = {
-    rock(P, R) {
-      const w = P.x1 - P.x0;
+    rock(P, R, K = LOOK.Forest) {
+      const w = P.x1 - P.x0, T = K.top, B = P.ice ? ['#9fdcf5', '#6cb9df', '#d8f5ff', '#4c93bd'] : K.body;
       return sprite(w + PAD * 2, 2.9, PPM, g => {
         g.translate(PAD, PAD);
         const pts = [[-0.06, 0.05], [w + 0.06, 0.05], [w + 0.02, 0.5]], n = Math.round(w / 0.7);
         for (let i = n - 1; i > 0; i--) pts.push([w * i / n + (R() - 0.5) * 0.2, 0.75 + Math.sin(i / n * Math.PI) * 0.45 + R() * 0.2]);
         pts.push([-0.02, 0.5]);
-        blob(g, pts); fill(g, '#8b7560'); g.save(); g.clip();
-        blob(g, [[w * 0.45, 0.35], [w + 0.3, 0.1], [w + 0.3, 1.6], [w * 0.2, 1.6], [w * 0.3, 0.8]]); fill(g, '#6a5749');
-        blob(g, [[0, 0.3], [w * 0.3, 0.3], [w * 0.22, 0.55], [0.05, 0.6]]); fill(g, '#a68e72');
+        blob(g, pts); fill(g, B[0]); g.save(); g.clip();
+        blob(g, [[w * 0.45, 0.35], [w + 0.3, 0.1], [w + 0.3, 1.6], [w * 0.2, 1.6], [w * 0.3, 0.8]]); fill(g, B[1]);
+        blob(g, [[0, 0.3], [w * 0.3, 0.3], [w * 0.22, 0.55], [0.05, 0.6]]); fill(g, B[2]);
         g.restore(); blob(g, pts); line(g, INK, 0.07);
-        if (w > 1.2) for (let i = 0; i < 2; i++) { const x = w * (0.3 + 0.4 * i), y = 0.5 + R() * 0.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.14, y + 0.12); g.lineTo(x + 0.1, y + 0.28); line(g, '#4e4039', 0.045); }
-        mossTop(g, w, R, '#6fae35', '#a6d64c');
-        tuft(g, w * (0.12 + R() * 0.1), 0.02, 0.9, '#5a9a2c'); tuft(g, w * (0.8 + R() * 0.1), 0.02, 0.75, '#8cc63f');
+        if (w > 1.2) for (let i = 0; i < 2; i++) { const x = w * (0.3 + 0.4 * i), y = 0.5 + R() * 0.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 0.14, y + 0.12); g.lineTo(x + 0.1, y + 0.28); line(g, B[3], 0.045); }
+        if (P.ice) { // slick and shiny, with icicles, so you can tell it from snow
+          for (let i = 0, n = Math.round(w / 0.45); i < n; i++) { const x = w * (i + 0.5) / n, d = 0.3 + R() * 0.45; g.beginPath(); g.moveTo(x - 0.11, 0.22); g.lineTo(x, 0.22 + d); g.lineTo(x + 0.11, 0.22); fill(g, '#e9fbff'); line(g, INK, 0.05); }
+          g.beginPath(); g.roundRect(-0.08, -0.05, w + 0.16, 0.32, 0.13); fill(g, '#bdeeff'); line(g, INK, 0.07);
+          g.beginPath(); g.roundRect(0.08, 0.0, w - 0.3, 0.08, 0.04); fill(g, '#ffffff');
+          for (const f of [0.3, 0.68]) { g.beginPath(); g.moveTo(w * f, 0.22); g.lineTo(w * f + 0.16, 0.02); g.moveTo(w * f + 0.14, 0.22); g.lineTo(w * f + 0.26, 0.07); line(g, '#ffffff', 0.05); }
+          return;
+        }
+        mossTop(g, w, R, T[0], T[1]); if (K === LOOK.Ice || K === LOOK.Summit) return;
+        tuft(g, w * (0.12 + R() * 0.1), 0.02, 0.9, T[2]); tuft(g, w * (0.8 + R() * 0.1), 0.02, 0.75, T[3]);
       });
     },
     branch(P, R) {
@@ -589,6 +1028,15 @@ const ART = (() => {
         for (const x of [0.42, w - 0.35]) { g.beginPath(); g.rect(x - 0.05, -0.04, 0.12, 0.58); fill(g, '#e9cf98'); line(g, INK, 0.045); }
       });
     },
+    lift(P) {
+      const w = P.x1 - P.x0;
+      return sprite(w + PAD * 2, 2.5, PPM, g => {
+        g.translate(PAD, PAD); g.beginPath(); g.roundRect(-0.04, 0, w + 0.08, 0.3, 0.07); fill(g, '#ffd23f'); g.save(); g.clip();
+        g.fillStyle = '#e59a1f'; g.fillRect(-0.1, 0.19, w + 0.2, 0.2); for (let x = 0.1; x < w; x += 0.5) { g.beginPath(); g.moveTo(x, 0.34); g.lineTo(x + 0.2, 0); g.lineTo(x + 0.36, 0); g.lineTo(x + 0.16, 0.34); fill(g, '#1f2433'); }
+        g.restore(); g.beginPath(); g.roundRect(-0.04, 0, w + 0.08, 0.3, 0.07); line(g, INK, 0.07);
+        g.beginPath(); g.moveTo(0.2, 0.32); g.lineTo(w / 2, 0.75); g.lineTo(w - 0.2, 0.32); line(g, INK, 0.15); line(g, '#c98a52', 0.07); dot(g, w / 2, 0.76, 0.1); fill(g, '#8a5a35'); line(g, INK, 0.05);
+      });
+    },
     shroom(P) {
       const w = P.x1 - P.x0;
       return sprite(w + PAD * 2, 2.8, PPM, g => {
@@ -604,9 +1052,19 @@ const ART = (() => {
   const R0 = i => rnd(7919 * (i + 3));
   let S9;
   function build() {
-    S9 = { plats: LV.plats.map((P, i) => make[P.kind === 'camp' ? 'rock' : P.kind]?.(P, R0(i))), rock: [], shroomRock: make.rock({ x0: 0, x1: 0.9 }, R0(99)) };
-    S9.far = trees(5, '#a9d8b0', '#97cba4', 0.8, 40); S9.mid = trees(11, '#5fae88', '#4c9a7a', 1.15, 48);
-    S9.camp = campArt();
+    S9 = { plats: {}, rock: {}, shroomRock: make.rock({ x0: 0, x1: 0.9 }, R0(99)), camp: campArt('#19bfc7', 1), summit: campArt('#ff5a3c', 1.25), back: {} };
+    ledge(3); back(0); // the title picture
+  }
+  // 500 m of ledges would swamp a phone's memory, so each is drawn when it comes near and dropped when it's far
+  function ledge(i) { const P = LV.plats[i], f = make[P.kind === 'camp' ? 'rock' : P.kind]; return S9.plats[i] ||= f ? f(P, R0(i), LOOK[ZN[zoneAt(P.y)]]) : null; }
+  function back(k) {
+    return S9.back[k] ||= {
+      Forest: () => [trees(5, '#a9d8b0', '#97cba4', 0.8, 40), trees(11, '#5fae88', '#4c9a7a', 1.15, 48)],
+      Cliffs: () => [drift(5, '#fff1d2', '#f7dcb0', 0.9, 40), drift(11, '#e9b27c', '#d39a67', 1.1, 48, true)],
+      Ice: () => [drift(7, '#f4fcff', '#d6effa', 1, 40), drift(13, '#a6d4ea', '#8bbfdb', 1.1, 48, true)],
+      Storm: () => [drift(9, '#6d7d97', '#4f5d77', 1.3, 40), drift(17, '#4a5770', '#39445c', 1.2, 48, true)],
+      Summit: () => [drift(3, '#a878b4', '#8a63a6', 0.7, 40, false, true), drift(19, '#ffc3a0', '#e0919a', 0.9, 48)],
+    }[ZN[k]]();
   }
 
   // ---------- backdrop ----------
@@ -625,40 +1083,60 @@ const ART = (() => {
       }
     });
   }
+  function drift(seed, a, b, k, ppm, pillars, stars) { // the same idea with clouds, and rock pillars where they fit
+    const W = 13, H = 13, R = rnd(seed * 977);
+    return sprite(W, H, ppm, g => {
+      if (stars) for (let i = 0; i < 26; i++) { dot(g, R() * W, R() * H, 0.03 + R() * 0.05); fill(g, '#ffe9c9'); }
+      if (pillars) for (let i = 0; i < 3; i++) {
+        const x = 1.5 + i * 4.3 + R() * 1.4, w = (0.9 + R() * 0.7) * k; g.fillStyle = b; g.fillRect(x - w / 2, 0, w, H); g.fillStyle = a; g.fillRect(x - w / 2, 0, w * 0.42, H);
+        for (let j = 0; j < 7; j++) { const y = 1 + j * 1.75 + R() * 0.6; g.fillStyle = b; g.fillRect(x - w / 2, y, w * (0.25 + R() * 0.5), 0.09); }
+      } else for (let i = 0; i < 7; i++) {
+        const cx = R() * W, cy = 1 + i * 1.8, r = (0.55 + R() * 0.6) * k;
+        for (const ox of [-W, 0, W]) for (const oy of [-H, 0, H]) {
+          const L = [[-1.6, 0.12, 0.62], [-0.7, -0.2, 0.92], [0.35, -0.3, 1.05], [1.3, 0, 0.75], [2.1, 0.2, 0.45]];
+          for (const [dx, dy, q] of L) { dot(g, cx + ox + dx * r, cy + oy + dy * r + 0.12, q * r, q * r * 0.6); fill(g, b); } for (const [dx, dy, q] of L) { dot(g, cx + ox + dx * r, cy + oy + dy * r - 0.02, q * r * 0.94, q * r * 0.52); fill(g, a); }
+        }
+      }
+    });
+  }
   const edgeL = y => 0.3 + 0.65 * Math.sin(y * 0.55 + 1) + 0.35 * Math.sin(y * 1.35 + 2);
   const edgeR = y => 11.35 + 0.6 * Math.sin(y * 0.48 + 4) + 0.35 * Math.sin(y * 1.2);
   const CH = 8, X0 = -1.5, CW = 15;
-  const deco = (() => { const R = rnd(4242), d = []; for (let y = 0.6; y < 46; y += 0.62) d.push({ y, x: 1.8 + R() * 8.4, w: 0.7 + R() * 1.5, h: 0.4 + R() * 0.8, t: R(), s: R() }); return d; })();
+  const deco = (() => { const R = rnd(4242), d = []; for (let y = 0.6; y < LV.top + 16; y += 0.62) d.push({ y, x: 1.8 + R() * 8.4, w: 0.7 + R() * 1.5, h: 0.4 + R() * 0.8, t: R(), s: R() }); return d; })();
   function rockChunk(n, ppm) {
     return sprite(CW, CH, ppm, g => {
       const y0 = n * CH; g.translate(-X0, CH + y0);           // now (x, -worldY)
       const face = () => { g.beginPath(); for (let y = y0 - 1; y <= y0 + CH + 1; y += 0.4) g.lineTo(edgeL(y), -y); for (let y = y0 + CH + 1; y >= y0 - 1; y -= 0.4) g.lineTo(edgeR(y), -y); g.closePath(); };
-      face(); fill(g, '#c4bd8a'); g.save(); g.clip();
-      g.beginPath(); for (let y = y0 - 1; y <= y0 + CH + 1; y += 0.4) g.lineTo(edgeR(y) - 2 - 0.8 * Math.sin(y * 0.8), -y); g.lineTo(16, -y0 - CH - 1); g.lineTo(16, -y0 + 1); fill(g, '#a8a673');
+      const wash = i => { const G = g.createLinearGradient(0, -y0 + 1, 0, -y0 - CH - 1); for (let k = 0; k <= 10; k++) G.addColorStop(k / 10, tint(y0 - 1 + k, 'rock', i)); return G; }; // fades from one zone into the next
+      face(); fill(g, wash(0)); g.save(); g.clip();
+      g.beginPath(); for (let y = y0 - 1; y <= y0 + CH + 1; y += 0.4) g.lineTo(edgeR(y) - 2 - 0.8 * Math.sin(y * 0.8), -y); g.lineTo(16, -y0 - CH - 1); g.lineTo(16, -y0 + 1); fill(g, wash(1));
       for (const d of deco) {
         if (d.y < y0 - 3 || d.y > y0 + CH + 3) continue;
+        const green = ZN[zoneAt(d.y)] === 'Forest', snow = /Ice|Summit/.test(ZN[zoneAt(d.y)]);
         const p = [[d.x, -d.y], [d.x + d.w * 0.6, -d.y - d.h * 0.3], [d.x + d.w, -d.y + d.h * 0.2], [d.x + d.w * 0.7, -d.y + d.h], [d.x + d.w * 0.1, -d.y + d.h * 0.7]];
-        g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); fill(g, d.t < 0.5 ? '#b3ae7a' : '#d2cc9c');
-        g.beginPath(); g.moveTo(...p[4]); g.lineTo(...p[3]); g.lineTo(...p[2]); line(g, '#8f8d5e', 0.045);
+        g.beginPath(); p.forEach(q => g.lineTo(...q)); g.closePath(); fill(g, tint(d.y, 'rock', d.t < 0.5 ? 2 : 3));
+        g.beginPath(); g.moveTo(...p[4]); g.lineTo(...p[3]); g.lineTo(...p[2]); line(g, tint(d.y, 'rock', 4), 0.045);
+        if (snow && d.s > 0.5) { g.beginPath(); g.moveTo(...p[0]); g.lineTo(...p[1]); g.lineTo(...p[2]); line(g, tint(d.y, 'top', 0), 0.13); }
+        if (!green) continue;
         if (d.s > 0.34 && d.s < 0.56) { const k = d.w * 0.9; blob(g, [[d.x - k * 0.6, -d.y], [d.x, -d.y - k * 0.42], [d.x + k * 0.7, -d.y - k * 0.2], [d.x + k, -d.y + k * 0.2], [d.x + k * 0.55, -d.y + k * 0.3], [d.x + k * 0.4, -d.y + k * 0.75], [d.x + k * 0.12, -d.y + k * 0.32], [d.x - k * 0.2, -d.y + k * 0.55]]); fill(g, d.t < 0.5 ? '#9db45c' : '#8ba751'); }
         if (d.s > 0.72) { for (let i = 0; i < 4; i++) leaf(g, d.x + d.w * 0.4, -d.y + d.h * 0.5, 0.45, 0.4 + i * 0.7, i % 2 ? '#8fb75a' : '#76a24b'); }
       }
-      g.restore(); face(); line(g, '#6f7247', 0.09);
-      g.beginPath(); for (let y = y0 - 1; y <= y0 + CH + 1; y += 0.4) g.lineTo(edgeL(y) + 0.1, -y); line(g, '#ecebbd', 0.1);
-      for (const d of deco) if (d.s < 0.35 && d.y > y0 - 1 && d.y < y0 + CH + 1) {
+      g.restore(); face(); line(g, wash(5), 0.09);
+      g.beginPath(); for (let y = y0 - 1; y <= y0 + CH + 1; y += 0.4) g.lineTo(edgeL(y) + 0.1, -y); line(g, wash(6), 0.1);
+      for (const d of deco) if (d.s < 0.35 && ZN[zoneAt(d.y)] === 'Forest' && d.y > y0 - 1 && d.y < y0 + CH + 1) {
         const L = d.t < 0.5, x = L ? edgeL(d.y) : edgeR(d.y);
         for (let i = 0; i < 6; i++) leaf(g, x, -d.y, 0.75 - i * 0.05, (L ? Math.PI : 0) + (i - 2.5) * 0.36, i % 2 ? '#3f8a53' : '#5aa85a');
       }
     });
   }
-  function campArt() {
+  function campArt(flag, k) {
     return sprite(6.4, 4.6, PPM, g => { // origin: camp ledge left end, top
       g.translate(0.5, 4.3);
       g.beginPath(); g.moveTo(0.3, 0); g.lineTo(1.6, -1.75); g.lineTo(3, 0); g.closePath(); fill(g, '#ffc93c'); line(g, INK, 0.08);
       g.beginPath(); g.moveTo(1.6, -1.75); g.lineTo(3, 0); g.lineTo(2.1, 0); g.closePath(); fill(g, '#e59a1f'); line(g, INK, 0.06);
       g.beginPath(); g.moveTo(1.55, -1.1); g.quadraticCurveTo(1.35, -0.4, 1.05, 0); g.lineTo(2, 0); g.quadraticCurveTo(1.7, -0.5, 1.55, -1.1); fill(g, '#5a3a2a'); line(g, INK, 0.05);
       g.beginPath(); g.moveTo(4.95, 0); g.lineTo(4.95, -3.6); line(g, INK, 0.17); line(g, '#c98a52', 0.08);
-      g.beginPath(); g.moveTo(5, -3.55); g.quadraticCurveTo(5.4, -3.75, 5.85, -3.4); g.quadraticCurveTo(5.4, -3.2, 5, -2.8); g.closePath(); fill(g, '#ff5a3c'); line(g, INK, 0.07);
+      g.beginPath(); g.moveTo(5, -3.55); g.quadraticCurveTo(5.4, -3.55 - 0.2 * k, 5 + 0.75 * k, -3.4); g.quadraticCurveTo(5.4, -3.2, 5, -3.55 + 0.75 * k); g.closePath(); fill(g, flag); line(g, INK, 0.07);
       for (const a of [-0.35, 0.35]) { g.save(); g.translate(3.9, -0.08); g.rotate(a); g.beginPath(); g.roundRect(-0.42, -0.08, 0.84, 0.16, 0.06); fill(g, '#8a5a35'); line(g, INK, 0.05); g.restore(); }
     });
   }
@@ -746,7 +1224,7 @@ const ART = (() => {
   // ---------- scene ----------
   let chunkPPM = 0;
   function sizeFor(ppm) { // re-cut the rock face when the zoom level really changes
-    const want = clamp(Math.ceil(ppm / 16) * 16, 32, 96); if (want !== chunkPPM) { chunkPPM = want; S9.rock = []; }
+    const want = clamp(Math.ceil(ppm / 16) * 16, 32, 96); if (want !== chunkPPM) { chunkPPM = want; S9.rock = {}; }
   }
   function tile(g, img, cam, k, vw, vh) {
     const ox = cam.x * (1 - k), oy = cam.y * (1 - k);
@@ -758,19 +1236,20 @@ const ART = (() => {
   function scene(g, W, H, cam, S, fx, t, calm) {
     const s = cam.s, vw = W / s, vh = H / s;
     g.setTransform(1, 0, 0, 1, 0, 0);
-    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#c9eecb'); sky.addColorStop(0.55, '#fbeeb0'); sky.addColorStop(1, '#ffdf94');
+    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, tint(cam.y, 'sky', 0)); sky.addColorStop(0.55, tint(cam.y, 'sky', 1)); sky.addColorStop(1, tint(cam.y, 'sky', 2));
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
     g.setTransform(s, 0, 0, s, W / 2 - cam.x * s, cam.top * s); g.lineJoin = g.lineCap = 'round';
-    tile(g, S9.far, cam, 0.35, vw, vh); tile(g, S9.mid, cam, 0.62, vw, vh);
+    const [za, zb, zt] = blend(cam.y); for (const [z, a] of za === zb ? [[za, 1]] : [[za, 1 - zt], [zb, zt]]) { g.globalAlpha = a; back(z).forEach((im, i) => tile(g, im, cam, i ? 0.62 : 0.35, vw, vh)); } g.globalAlpha = 1;
     const L = cam.x - vw / 2, top = cam.top, bot = top - vh;
     sizeFor(s);
     for (let n = Math.max(0, Math.floor(bot / CH)); n <= Math.floor(top / CH); n++) {
       const c = S9.rock[n] || (S9.rock[n] = rockChunk(n, chunkPPM)); g.drawImage(c, X0, -(n + 1) * CH, CW + 0.01, CH + 0.02);
     }
-    for (const k in S9.rock) if (Math.abs(k - top / CH) > 5) delete S9.rock[k];
+    for (const k in S9.rock) if (Math.abs(k - top / CH) > 4) delete S9.rock[k];
+    for (const k in S9.plats) if (Math.abs(LV.plats[k].y - cam.y) > 26) delete S9.plats[k];
     // light through the trees
-    g.fillStyle = 'rgba(255,246,190,.17)';
-    for (const [a, w] of [[0.1, 0.12], [0.42, 0.2], [0.82, 0.1]]) { const x = L + a * vw; g.beginPath(); g.moveTo(x + 2.4, -top); g.lineTo(x + 2.4 + w * vw, -top); g.lineTo(x - 1.5 + w * vw * 1.8, -bot); g.lineTo(x - 1.5 - w * vw * 0.4, -bot); g.fill(); }
+    const ray = lerp(LOOK[ZN[za]].ray, LOOK[ZN[zb]].ray, zt); g.fillStyle = `rgba(255,246,190,${ray})`;
+    if (ray > 0.01) for (const [a, w] of [[0.1, 0.12], [0.42, 0.2], [0.82, 0.1]]) { const x = L + a * vw; g.beginPath(); g.moveTo(x + 2.4, -top); g.lineTo(x + 2.4 + w * vw, -top); g.lineTo(x - 1.5 + w * vw * 1.8, -bot); g.lineTo(x - 1.5 - w * vw * 0.4, -bot); g.fill(); }
     if (bot < 0.5) {
       g.fillStyle = '#7a5a40'; g.fillRect(L, 0.1, vw, 6); g.fillStyle = '#5f4433'; g.fillRect(L, 1.1, vw, 6);
       g.beginPath(); g.moveTo(L - 1, 0.5); g.lineTo(L - 1, -0.03); for (let x = Math.floor(L) - 1; x < L + vw + 1; x += 0.5) { g.lineTo(x, -0.02); } g.lineTo(L + vw + 1, 0.4);
@@ -787,20 +1266,39 @@ const ART = (() => {
     }
     const camp = LV.plats.length - 1;
     LV.plats.forEach((P, i) => {
-      const im = S9.plats[i]; if (!im || P.y < bot - 1 || P.y > top + 2.5) return;
-      const Q = SIM.plat(S, i, t); let x = Q.x0, y = -P.y, h = im.h, a = 1;
+      if (P.y < bot - 3 || P.y > top + 2.5) return; const im = ledge(i); if (!im) return;
+      const Q = SIM.plat(S, i, t); let x = Q.x0, y = -Q.y, h = im.h, a = 1;
       if (P.kind === 'crumble' && S.cr[i]) {
         const c = S.cr[i]; if (c <= SIM.CRACK) x += Math.sin(c * 90) * 0.05 * (0.4 + c); else { const d = c - SIM.CRACK; y += d * d * 11; a = clamp(1.2 - d * 1.6, 0, 1); if (c > SIM.CRACK + SIM.GONE - 0.35) { y = -P.y; a = (c - SIM.CRACK - SIM.GONE + 0.35) / 0.35; } }
       }
       if (P.kind === 'log') for (const rx of [0.42, P.x1 - P.x0 - 0.35]) { g.beginPath(); g.moveTo(x + rx, y); g.lineTo(P.x0 + rx, y - 4.6); line(g, INK, 0.1); line(g, '#e9cf98', 0.05); dot(g, P.x0 + rx, y - 4.6, 0.13); fill(g, '#8a5a35'); line(g, INK, 0.06); }
+      if (P.kind === 'lift') { const hi = -(P.y + P.amp + 2.6); for (const rx of [0.12, P.x1 - P.x0 - 0.12]) { g.beginPath(); g.moveTo(x + rx, y); g.lineTo(x + rx, hi); line(g, INK, 0.1); line(g, '#e9cf98', 0.05); dot(g, x + rx, hi, 0.15); fill(g, '#8a5a35'); line(g, INK, 0.06); } g.beginPath(); g.moveTo(x, hi - 0.2); g.lineTo(x + P.x1 - P.x0, hi - 0.2); line(g, INK, 0.2); line(g, '#c98a52', 0.1); }
       if (P.kind === 'shroom') { g.drawImage(S9.shroomRock, x - PAD + 0.2, y + 1.02 - PAD, S9.shroomRock.w, S9.shroomRock.h); const q = fx.shroom; g.save(); g.translate(x, y + 1); g.scale(1 + q * 0.25, 1 - q * 0.4); g.drawImage(im, -PAD, -1 - PAD, im.w, h); g.restore(); return; }
       g.globalAlpha = a; g.drawImage(im, x - PAD, y - PAD, im.w, h); g.globalAlpha = 1;
-      if (i === camp) {
-        g.drawImage(S9.camp, x - 0.5, y - 4.3, S9.camp.w, S9.camp.h);
+      if (P.kind === 'camp') {
+        const A = i === camp ? S9.summit : S9.camp; g.drawImage(A, x - 0.5, y - 4.3, A.w, A.h);
         for (const [c, z] of [['#ff7a2f', 1], ['#ffd23f', 0.58]]) { const k = calm ? 0 : Math.sin(t * 9 + z * 3) * 0.06; blob(g, [[x + 3.9 - 0.3 * z, y - 0.12], [x + 3.9 - 0.26 * z, y - 0.4 * z - 0.1], [x + 3.9 + k, y - 0.95 * z - 0.1 + k], [x + 3.9 + 0.26 * z, y - 0.4 * z - 0.1], [x + 3.9 + 0.3 * z, y - 0.12]]); fill(g, c); if (z === 1) line(g, INK, 0.05); }
       }
     });
   }
+
+  // rain, snow, dust and gusts, over the top of everything
+  function weather(g, W, H, cam, t, calm) {
+    const s = cam.s, vw = W / s, vh = H / s, L = cam.x - vw / 2, top = cam.top, [za, zb, zt] = blend(cam.y), of = n => (ZN[za] === n ? 1 - zt : 0) + (ZN[zb] === n && zb !== za ? zt : 0) + (za === zb && ZN[za] === n ? zt : 0);
+    const rain = of('Storm'), snow = of('Ice') + of('Summit') * 0.7, w = SIM.wind(t, cam.y), n = calm ? 0 : 1, wrap = (v, m) => ((v % m) + m) % m;
+    if (rain > 0.02) { g.globalAlpha = rain * 0.5; g.beginPath(); for (let i = 0; i < 60 * n; i++) { const x = L + wrap(i * 3.73 + t * (w.f * 0.6 + 1.5), vw + 2) - 1, y = -top + wrap(i * 5.17 + t * 17, vh + 2) - 1; g.moveTo(x, y); g.lineTo(x - 0.05 - w.f * 0.035, y - 0.55); } line(g, '#cfe0f2', 0.035); }
+    if (snow > 0.02) { g.globalAlpha = Math.min(1, snow) * 0.9; g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 34 * n; i++) { const x = L + wrap(i * 3.31 + Math.sin(t * 0.8 + i) * 0.5 + t * w.f * 0.35, vw + 1) - 0.5, y = -top + wrap(i * 4.7 + t * (0.9 + (i % 5) * 0.22), vh + 1) - 0.5, r = 0.035 + (i % 4) * 0.018; g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } g.fill(); }
+    if (w.f) { g.globalAlpha = Math.min(1, Math.abs(w.f) / 5) * 0.75; g.beginPath(); for (let i = 0; i < 16; i++) { const x = L + wrap(i * 2.9 + t * w.f * (calm ? 0.3 : 3.2), vw + 5) - 2.5, y = -top + ((i * 0.618) % 1) * vh, l = (1.2 + (i % 3) * 0.7) * Math.sign(w.f); g.moveTo(x, y); g.quadraticCurveTo(x + l * 0.6, y - 0.14, x + l, y + 0.05); } line(g, '#f4faff', 0.075); }
+    g.globalAlpha = 1;
+    if (w.warn) for (let i = 0; i < 3; i++) { // chevrons: a gust is about to come, this way
+      const d = w.dir, x = cam.x + (i - 1) * 0.75 * d, y = -top + vh * 0.3, on = calm ? 1 : 0.35 + 0.65 * Math.max(0, Math.sin(t * 9 - i * 1.1)); g.globalAlpha = on; g.beginPath(); g.moveTo(x - 0.2 * d, y - 0.36); g.lineTo(x + 0.18 * d, y); g.lineTo(x - 0.2 * d, y + 0.36); line(g, INK, 0.34); line(g, '#ffd23f', 0.18);
+    }
+    g.globalAlpha = 1;
+  }
+  function arrow(g, x, y, t) { // the tutorial's "go here"
+    g.save(); g.translate(x, -y - 0.75 - Math.abs(Math.sin(t * 3.4)) * 0.28); g.beginPath(); g.moveTo(-0.15, -0.62); g.lineTo(0.15, -0.62); g.lineTo(0.15, -0.28); g.lineTo(0.4, -0.28); g.lineTo(0, 0.16); g.lineTo(-0.4, -0.28); g.lineTo(-0.15, -0.28); g.closePath(); line(g, INK, 0.16); fill(g, '#ffd23f'); g.restore();
+  }
+  const zoneName = y => ZN[zoneAt(y)];
 
   function ropeLine(g, pts, heat, load) {
     const path = () => { g.beginPath(); g.moveTo(pts[0].x, -pts[0].y); for (let i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(pts[i].x, -pts[i].y, (pts[i].x + pts[i + 1].x) / 2, -(pts[i].y + pts[i + 1].y) / 2); g.lineTo(pts.at(-1).x, -pts.at(-1).y); };
@@ -820,7 +1318,7 @@ const ART = (() => {
     g.beginPath(); g.roundRect(bx, by, w, h, 12 * u); fill(g, '#fffbea');
     g.fillStyle = INK; g.textBaseline = 'middle'; g.textAlign = 'center'; g.fillText(text, bx + w / 2, by + h / 2 + 1); g.restore();
   }
-  return { build, scene, climber, ropeLine, grip, bubble, leaf, INK, COL };
+  return { build, scene, weather, arrow, zoneName, zoneAt, climber, ropeLine, grip, bubble, leaf, INK, COL };
 })();
 </script>
 <script>
@@ -890,9 +1388,16 @@ if (typeof module !== 'undefined') module.exports = SYNC;
 </script>
 <script>
 /* Finds the other phone and keeps hold of it. Uses PeerJS: a public server introduces the phones, then they talk directly,
-   or through PeerJS's public relay if the networks refuse. Only runs on the web version. */
+   or through a relay if the networks refuse and one is set below. Only runs on the web version. */
 const NET = (() => {
-  const V = 2, PRE = 'dead-weight-climb-';
+  // PeerJS's own free relay (turn.peerjs.com) no longer exists, so the helpers are named here instead.
+  // STUN lets two homes find each other and connect directly. RELAY carries the game when their routers refuse:
+  // paste the relay's { urls, username, credential } entries here. Anyone can read them in the page, which is normal for a relay login.
+  const RELAY = [];
+  const ICE = [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }, ...RELAY];
+  const OPTS = () => window.CLIMB_PEER || { config: { iceServers: ICE } };
+  const BLOCKED = 'Your two networks are refusing to connect. Still trying. If either of you has a VPN on, turn it off, or switch between Wi-Fi and mobile data.';
+  const V = 4, PRE = 'dead-weight-climb-';
   const hash = s => { let h = 5381; for (const c of s) h = (h * 33 ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const BUILD = V + '-' + hash(JSON.stringify(LEVEL));
   const can = () => typeof Peer !== 'undefined' && 'RTCPeerConnection' in window;
@@ -903,7 +1408,7 @@ const NET = (() => {
   /* on: step(name) for lobby progress, note(text), up(first), down(), msg(m), gone() */
   function link(role, room, on) {
     const L = { role, room, up: false, rtt: 0, shaky: false, dead: false };
-    let peer, conn, heard = 0, seat = null, tries = 0, missing = 0, blocked = 0, made = 0, opened = false, timers = [], pings = [], ready = false;
+    let peer, conn, heard = 0, seat = null, tries = 0, missing = 0, made = 0, opened = false, timers = [], pings = [], ready = false;
     const later = (f, ms) => { const t = setTimeout(() => { if (!L.dead) f(); }, ms); timers.push(t); return t; };
     const raw = (c, m) => { try { if (c && c.open) c.send(m); } catch { } };
     const lag = window.CLIMB_LAG; // test hook: pretend the network is slow
@@ -911,10 +1416,10 @@ const NET = (() => {
 
     function openPeer() {
       if (L.dead) return; try { peer?.destroy(); } catch { }
-      peer = role === 'host' ? new Peer(PRE + room, window.CLIMB_PEER || {}) : new Peer(window.CLIMB_PEER || {});
+      peer = role === 'host' ? new Peer(PRE + room, OPTS()) : new Peer(OPTS());
       const mine = peer;
       peer.on('open', () => { if (mine !== peer) return; tries = 0; if (role === 'host') { if (!L.up) { on.step('waiting'); on.note(''); } } else dial(); });
-      peer.on('connection', c => { if (mine === peer && role === 'host') greet(c); });
+      peer.on('connection', c => { if (mine !== peer || role !== 'host') return; greet(c); later(() => { if (!L.up && !c.open) on.note(BLOCKED); }, 9000); });
       peer.on('disconnected', () => { if (mine === peer && !L.dead) later(() => { if (mine === peer && !peer.destroyed && peer.disconnected) try { peer.reconnect(); } catch { openPeer(); } }, 1500); });
       peer.on('error', e => {
         if (mine !== peer || L.dead) return;
@@ -930,7 +1435,7 @@ const NET = (() => {
       const c = conn = peer.connect(PRE + room, { reliable: false, serialization: 'json' }); if (!c) { later(dial, 2000); return; }
       const at = ++made; hook(c);
       c.on('open', () => { if (c === conn) raw(c, { k: 'hi', v: BUILD, who }); });
-      later(() => { if (at === made && !L.up && missing === 0) { blocked++; if (blocked >= 2) on.note('Your two networks are refusing to connect. Still trying. Being on the same Wi-Fi, or turning off a VPN, usually fixes it.'); dial(); } missing = 0; }, 11000);
+      later(() => { if (at !== made || L.up) return; if (!missing) on.note(BLOCKED); missing = 0; dial(); }, 9000);
     }
     function greet(c) { // host: first friend gets the seat; the same friend can always come back to it
       c.on('data', m => {
@@ -946,7 +1451,7 @@ const NET = (() => {
       c.on('close', () => { if (c === conn && L.up) drop(); });
       c.on('error', () => { });
     }
-    function linked() { heard = performance.now(); pings = []; ready = false; blocked = missing = 0; on.note(''); on.step('testing'); L.up = true; for (let i = 0; i < 10; i++) later(ping, 60 + i * 70); }
+    function linked() { heard = performance.now(); pings = []; ready = false; missing = 0; on.note(''); on.step('testing'); L.up = true; for (let i = 0; i < 10; i++) later(ping, 60 + i * 70); }
     const ping = () => L.send({ k: 'p', t: performance.now() });
     function take(m) {
       if (m.k === 'p') return L.send({ k: 'q', t: m.t });
@@ -973,7 +1478,7 @@ const NET = (() => {
     on.step('opening'); openPeer();
     return L;
   }
-  return { can, code, link, store };
+  return { can, code, link, store, BUILD };
 })();
 </script>
 <script>
@@ -984,9 +1489,11 @@ const NET = (() => {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const canNet = typeof NET !== 'undefined' && NET.can();
   let touch = matchMedia('(pointer: coarse)').matches, W, H, dpr;
-  let S, bot, mode = 'title', duo = false, me = 0, net = null, acc = 0, prev = 0, clock = 0, start = 0, hintAt = -1, hintT = 0;
+  let S, bot, mode = 'title', duo = false, me = 0, net = null, acc = 0, prev = 0, clock = 0, start = 0, zoneMax = 0, tipT = 0, tip = null, lastKeep = 0;
   const cam = { x: 6, y: 2, top: 10, s: 40, shake: 0 };
   let view, rope, bits, pops, fx, old, glide;
+  const disk = (k, v) => { try { return NET.store(localStorage, k, v); } catch { return null; } };
+  let teach = disk('climb-learned') !== true; const seen = new Set();
 
   // ---------- controls ----------
   const pad = { x: 0, y: 0, jump: false, grab: false }, keys = new Set(), ptr = new Map();
@@ -1005,6 +1512,7 @@ const NET = (() => {
   addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
   addEventListener('blur', () => { keys.clear(); ptr.clear(); sync(); });
   const zone = $('pad'), knob = $('knob'), stick = $('stick'), bJ = $('jump'), bG = $('grab');
+  addEventListener('resize', () => { ptr.clear(); sync(); }); // turning the phone moves the buttons
   function sync() {
     pad.x = pad.y = 0; pad.jump = pad.grab = false; let st = null;
     for (const p of ptr.values()) {
@@ -1047,21 +1555,30 @@ const NET = (() => {
   function reset(state) {
     S = state || SIM.create(); bot = BOT.make(); view = S.p.map(() => ({ sq: 1, sv: 0, walk: 0, tilt: 0 }));
     glide = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; rope = Array.from({ length: 13 }, (_, i) => { const k = i / 12, x = lerp(S.p[0].x, S.p[1].x, k), y = lerp(S.p[0].y, S.p[1].y, k) + 0.5; return { x, y, px: x, py: y }; });
-    bits = []; pops = []; fx = { shroom: 0, sv: 0, heat: 0 }; old = S.p.map(p => ({ x: p.x, y: p.y })); hintAt = -1; hint(''); acc = 0;
+    bits = []; pops = []; fx = { shroom: 0, sv: 0, heat: 0 }; old = S.p.map(p => ({ x: p.x, y: p.y })); tip = null; tipT = 0; hint(null); acc = 0; seen.clear(); zoneMax = S.p[me].best; $('zone').className = '';
   }
   function pose() { me = 0;  // title picture: one hanging on, one dangling
     reset(); const [a, b] = S.p; Object.assign(a, { x: 8.9, y: 4.3 - SIM.HAND, mode: 'lip', lip: 3, on: 3, last: 3, face: -1 }); Object.assign(b, { x: 7.9, y: 0.9, mode: 'air', dang: 0.2, vx: -3, last: 0 }); S.len = 2.4;
     old = S.p.map(p => ({ x: p.x, y: p.y })); mode = 'title'; show('title');
+    const k = kept(); $('cont').hidden = !k; if (k) $('cont').textContent = `Keep climbing (${k.S.p[0].mark} m)`; $('solo').textContent = k && !k.duo ? 'New climb with a bot' : 'Climb with a bot';
   }
+  // a long climb is kept on this phone, so closing the page doesn't throw it away
+  const kept = () => { const k = disk('climb-solo'); return k?.v === NET.BUILD && k.S?.p?.[0].best > 1 && !k.S.done ? k : null; };
+  const keep = () => { lastKeep = clock; if (!net && (mode === 'play' || mode === 'pause')) disk('climb-solo', { v: NET.BUILD, S, duo, start }); };
+  function carryOn(k) { play(k.duo); reset(k.S); start = k.start; cam.snap = true; }
   const txt = (id, t) => { const e = $(id); if (e.textContent !== t) e.textContent = t; };
-  const show = id => { document.activeElement?.blur?.(); for (const s of ['title', 'pause', 'end', 'lobby', 'wait']) $(s).hidden = s !== id; $('hud').hidden = id === 'title' || id === 'lobby'; $('ready').hidden = true; $('restart').hidden = !!net; document.body.classList.toggle('playing', !id); };
+  const show = id => { document.activeElement?.blur?.(); for (const s of ['title', 'pause', 'end', 'lobby', 'wait']) $(s).hidden = s !== id; $('hud').hidden = $('gauge').hidden = id === 'title' || id === 'lobby'; if (id) hint(null); $('ready').hidden = true; $('restart').hidden = !!net; document.body.classList.toggle('playing', !id); };
   function play(two) { wake(); duo = two; me = 0; reset(); mode = 'play'; start = S.t; show(''); cam.snap = true; keys.clear(); }
-  function pause() { if (mode !== 'play') return; if (net) return net.pause(true); mode = 'pause'; keys.clear(); ptr.clear(); sync(); show('pause'); $('resume').focus(); }
+  function pause() { if (mode !== 'play') return; if (net) return net.pause(true); keep(); mode = 'pause'; keys.clear(); ptr.clear(); sync(); show('pause'); $('resume').focus(); }
   function resume() { wake(); if (net) return net.pause(false); mode = 'play'; show(''); }
-  function hint(t) { const h = $('hint'); h.classList.toggle('on', !!t); if (t) h.textContent = t; }
+  function hint(t) { // t: null, or { text, n, press }
+    const h = $('hint'); h.classList.toggle('on', !!t); if (t) { txt('hintT', t.text); txt('hintN', t.n ? `How to climb, ${t.n} of ${TUTOR.OF}` : ''); }
+    for (const [k, e] of [['stick', stick], ['jump', bJ], ['grab', bG]]) e.classList.toggle('lit', !!t?.press?.includes(k));
+  }
+  function banner(a, b) { txt('zoneA', a); txt('zoneB', b); const z = $('zone'); z.className = ''; void z.offsetWidth; z.className = 'go'; }
   function clockText(s) { return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); }
   function finish() {
-    mode = 'end'; $('eTime').textContent = clockText(S.t - start); $('eFalls').textContent = S.falls; $('eWorst').textContent = Math.round(S.worst) + ' m'; $('eSaves').textContent = S.saves;
+    mode = 'end'; $('eTime').textContent = clockText(S.t - start); $('eFalls').textContent = S.falls; $('eWorst').textContent = Math.round(S.worst) + ' m'; $('eCoins').textContent = S.p[me].coins; if (!net) disk('climb-solo', null); $('eSaves').textContent = S.saves;
     ptr.clear(); keys.clear(); sync(); hint(''); [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.35, 'triangle', 0.13, i * 0.12)); $('again').textContent = 'Climb again'; $('again').disabled = false; setTimeout(() => { if (mode === 'end') show('end'); }, 1100);
   }
 
@@ -1078,7 +1595,8 @@ const NET = (() => {
     if (e.k === 'snap') { cam.shake = 0.16; tone(130, 70, 0.18, 'sawtooth', 0.1); }
     if (e.k === 'save') pop(p.x, p.y + 1.7, 'Saved!', '#a6e04c');
     if (e.k === 'slip') { tone(500, 160, 0.3, 'triangle', 0.12); pop(p.x, p.y + 1.7, 'Slipped!', '#ff6b4a'); }
-    if (e.k === 'coin' && mode === 'play') { tone(990 + p.best * 12, 1480 + p.best * 12, 0.09, 'sine', 0.07); if (e.i === me || duo) pop(p.x, p.y + 1.45, '+1', '#ffd23f'); }
+    if (e.k === 'coin' && mode === 'play') { const f = 990 + (p.best % 40) * 12; tone(f, f * 1.5, 0.09, 'sine', 0.07); if (e.i === me || duo) pop(p.x, p.y + 1.45, '+' + e.n, '#ffd23f'); }
+    if (e.k === 'lose' && mode === 'play') { const c = $('c' + e.i).parentNode; c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit'); if (e.i === me || duo) { pop(p.x, p.y + 2.2, `−${e.n} coin${e.n > 1 ? 's' : ''}`, '#ff6b4a'); tone(520, e.n > 5 ? 110 : 260, e.n > 5 ? 0.6 : 0.16, 'triangle', 0.1); } }
     if (e.k === 'done') finish();
   }
   function pop(x, y, s, c) { pops.push({ x, y, s, c, t: 0 }); }
@@ -1107,10 +1625,17 @@ const NET = (() => {
     for (const b of bits) { b.t += SIM.DT; b.x += b.vx * SIM.DT; b.y += b.vy * SIM.DT; b.vy -= b.g * SIM.DT; } bits = bits.filter(b => b.t < b.l);
     for (const b of pops) { b.t += SIM.DT; b.y += 0.9 * SIM.DT; } pops = pops.filter(b => b.t < 1.1);
     if (mode === 'play') {
-      const my = S.p[me], at = Math.max(my.last, 0); hintT += SIM.DT;
-      const need = S.p[1 - me].dang > 0.05 && !SIM.fixed(my) && SIM.stood(my);
-      if (at !== hintAt && SIM.stood(my)) { hintAt = at; hintT = 0; }
-      const h = duo ? null : LEVEL.hints[hintAt]; hint(net?.banner() ?? (need && !duo ? (touch ? 'Hold Grab! Your partner is falling!' : 'Hold K! Your partner is falling!') : h && hintT < 9 ? h[touch ? 'touch' : 'keys'] : ''));
+      const who = duo && S.p[1].y < S.p[0].y ? 1 : me, my = S.p[who], how = duo ? 'duo' : touch ? 'touch' : 'keys', nb = net?.banner(); // two on one keyboard: talk to whoever is lower
+      const n = TUTOR.now(S, who, { how, teach: teach || duo && !disk('climb-learned'), seen });
+      if (n?.id !== tip?.id) { if (tip && tipT < (/^(ice|lift)$/.test(tip.id) ? 4 : 0.35)) tipT += SIM.DT; else { if (/^(ice|lift)$/.test(tip?.id)) seen.add(tip.id); tip = n; tipT = 0; } } else { tip = n; tipT += SIM.DT; }
+      if (/^(ice|lift)$/.test(tip?.id) && tipT > 6) { seen.add(tip.id); tip = null; }
+      const urgent = tip && /^(catch|wind)$/.test(tip.id); hint(nb && !urgent ? { text: tip?.n ? tip.text : nb, n: tip?.n, press: tip?.press } : tip);
+      const h = S.p[me].best; if (h > zoneMax && SIM.stood(S.p[me])) {
+        const z = [...LEVEL.zones].reverse().find(z => z.y > zoneMax && z.y <= h);
+        if (z) { banner(z.name, z.y + ' m'); [392, 523, 659].forEach((f, i) => tone(f, f, 0.3, 'triangle', 0.1, i * 0.1)); }
+        else if (zoneMax < 30 && h >= 30) { if (teach) { teach = false; disk('climb-learned', true); teachLabel(); banner('You know the ropes', `${LEVEL.top - 30} m to go`); } else banner('First camp', `${LEVEL.top - 30} m to go`); }
+        zoneMax = h;
+      }
     }
   }
 
@@ -1121,12 +1646,13 @@ const NET = (() => {
   function draw(dt) {
     const k = clamp(acc / SIM.DT, 0, 1), P = S.p.map((p, i) => ({ ...p, x: lerp(old[i].x, p.x, k) + glide[i].x, y: lerp(old[i].y, p.y, k) + glide[i].y })), [a, b] = P;
     for (const o of glide) { const e = Math.exp(-dt * 11); o.x *= e; o.y *= e; }
-    const base = Math.max(W / 9.4 > H / 12 ? H / 12 : W / 9.4, 20 * dpr), s = base; cam.s = s; const vw = W / s, vh = H / s;
-    let tx, ty; if (mode === 'title') { tx = 8.2; ty = 2.2 + vh * 0.04; } else { const lead = duo ? 0.5 : me ? 0.64 : 0.36; tx = lerp(a.x, b.x, lead); ty = lerp(a.y, b.y, lead) + 0.9; }
-    tx = vw >= 13.4 ? 6 : clamp(tx, vw / 2 - 0.7, 12.7 - vw / 2);
+    // upright: 9.4 m across. Sideways: closer in, whole mountain across the middle, thumbs in the space at the sides
+    const land = W > H, s = Math.max(land ? Math.min(H / clamp(6.3 + H / dpr * 0.006, 8.4, 11), W / 13.2) : Math.min(W / 9.4, H / 12), 20 * dpr); cam.s = s; const vw = W / s, vh = H / s;
+    let tx, ty; if (mode === 'title') { tx = land ? 8.5 + vw * 0.24 : 8.2; ty = 2.2 + vh * 0.04; } else { const lead = duo ? 0.5 : me ? 0.64 : 0.36; tx = lerp(a.x, b.x, lead); ty = lerp(a.y, b.y, lead) + 0.9; }
+    tx = mode === 'title' && land ? tx : vw >= 13.4 ? 6 : clamp(tx, vw / 2 - 0.7, 12.7 - vw / 2);
     const f = cam.snap ? 1 : 1 - Math.exp(-dt * 6); cam.x = lerp(cam.x, tx, f); cam.y = lerp(cam.y, ty, cam.snap ? 1 : 1 - Math.exp(-dt * (Math.abs(ty - cam.y) > 3 ? 11 : 5))); cam.snap = false;
     cam.shake = calm ? 0 : Math.max(0, cam.shake - dt); const sh = cam.shake * 0.4;
-    const C = { x: cam.x + Math.sin(clock * 70) * sh, y: cam.y, s, top: Math.max(cam.y + vh * (mode === 'title' ? (canNet ? 0.58 : 0.7) : 0.54), vh - (touch && mode !== 'title' || mode === 'title' && canNet ? 5.3 : 3.1)) + Math.cos(clock * 83) * sh };
+    const C = { x: cam.x + Math.sin(clock * 70) * sh, y: cam.y, s, top: Math.max(cam.y + vh * (mode === 'title' && !land ? (canNet ? 0.58 : 0.7) : 0.54), vh - (land ? 1.3 : touch && mode !== 'title' || mode === 'title' && canNet ? 5.3 : 3.1)) + Math.cos(clock * 83) * sh };
     const t = S.t - (1 - k) * SIM.DT; ART.scene(g, W, H, C, S, fx, t, calm);
     const pts = rope.map(r => ({ x: lerp(r.px, r.x, k), y: lerp(r.py, r.y, k) })); if (fx.heat > 0.5 && !calm) pts.forEach((r, i) => { if (i && i < 12) r.x += Math.sin(clock * 90 + i * 2) * 0.018; });
     pts[0] = { x: a.x, y: a.y + 0.42 }; pts[12] = { x: b.x, y: b.y + 0.42 };
@@ -1137,7 +1663,9 @@ const NET = (() => {
     }
     for (const b of bits) { g.globalAlpha = 1 - b.t / b.l; g.fillStyle = b.c; g.beginPath(); g.arc(b.x, -b.y, b.r, 0, 7); g.fill(); } g.globalAlpha = 1;
     if (mode !== 'title') P.forEach(p => ART.grip(g, p));
-    for (const l of leaves) { const y = ((l.b - clock * 0.05 * l.s - C.top / vh * 0.8) % 1 + 1) % 1, x = ((l.a + Math.sin(clock * 0.7 + l.b * 9) * 0.05) % 1 + 1) % 1; ART.leaf(g, C.x - vw / 2 + x * vw, -C.top + y * (vh + 1) - 0.5, 0.22 * l.s, clock * l.s + l.a * 6, l.c); }
+    if (mode === 'play' && tip?.to) { const Q = SIM.plat(S, tip.to, t); ART.arrow(g, clamp((Q.x0 + Q.x1) / 2, C.x - vw / 2 + 0.6, C.x + vw / 2 - 0.6), Q.y, calm ? 0 : clock); }
+    ART.weather(g, W, H, C, t, calm);
+    const air = ART.zoneName(C.y); if (air === 'Forest' || air === 'Cliffs') for (const l of leaves) { const y = ((l.b - clock * 0.05 * l.s - C.top / vh * 0.8) % 1 + 1) % 1, x = ((l.a + Math.sin(clock * 0.7 + l.b * 9) * 0.05) % 1 + 1) % 1; ART.leaf(g, C.x - vw / 2 + x * vw, -C.top + y * (vh + 1) - 0.5, 0.22 * l.s, clock * l.s + l.a * 6, air === 'Cliffs' ? '#e6c07a' : l.c); }
     const px = (x, y) => [(x - C.x) * s + W / 2, (C.top - y) * s];
     if (mode === 'play' && !duo && !net && bot.say) { const [x, y] = px(b.x, b.y + 1.35); ART.bubble(g, x, y, bot.say, s, W); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.textAlign = 'center'; g.lineJoin = 'round';
@@ -1145,22 +1673,29 @@ const NET = (() => {
   }
   let shown = '';
   function hud() {
-    const h = Math.max(0, Math.floor(S.p[me].y + 0.05)), s = [h, S.p[0].best, S.p[1].best].join(); if (s === shown) return; shown = s;
-    $('alt').textContent = h + ' m'; $('c0').textContent = S.p[0].best; $('c1').textContent = S.p[1].best;
+    const h = Math.max(0, Math.floor(S.p[me].y + 0.05)), s = [h, S.p[0].coins, S.p[1].coins, Math.round(S.p[0].y), Math.round(S.p[1].y)].join(); if (s === shown) return; shown = s;
+    $('alt').textContent = h + ' m'; $('c0').textContent = S.p[0].coins; $('c1').textContent = S.p[1].coins; S.p.forEach((p, i) => { $('g' + i).style.bottom = clamp(p.y / LEVEL.top, 0, 1) * 100 + '%'; });
   }
   function frame(now) {
     const dt = Math.min(0.1, (now - prev) / 1000 || 0); prev = now;
     if (mode !== 'pause') { clock += dt; acc += dt; let n = 0; while (acc >= SIM.DT && n++ < 8) { tick(); acc -= SIM.DT; } if (n >= 8) acc = 0; }
-    draw(dt); hud(); net?.frame(); requestAnimationFrame(frame);
+    draw(dt); hud(); net?.frame(); if (mode === 'play' && !net && clock - lastKeep > 2) keep(); requestAnimationFrame(frame);
   }
-  document.addEventListener('visibilitychange', () => { if (net) net.hidden(document.hidden); else if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', () => { if (net) net.hidden(document.hidden); else if (document.hidden) { keep(); pause(); } });
 
   // ---------- menus ----------
-  $('solo').onclick = () => play(false); $('duo').onclick = () => play(true); $('again').onclick = () => net ? net.ready() : play(duo);
-  $('pauseBtn').onclick = pause; $('resume').onclick = resume; $('restart').onclick = () => play(duo); for (const b of ['quit', 'home', 'leave', 'leave2']) $(b).onclick = () => { if (net) net.leave(true); pose(); };
+  $('solo').onclick = () => play(false); $('cont').onclick = () => { const k = kept(); if (k) carryOn(k); }; $('duo').onclick = () => play(true); $('again').onclick = () => net ? net.ready() : play(duo);
+  $('pauseBtn').onclick = pause; $('resume').onclick = resume; $('restart').onclick = () => play(duo); for (const b of ['quit', 'home', 'leave', 'leave2']) $(b).onclick = () => { keep(); if (net) net.leave(true); pose(); };
   const label = () => { $('sound').textContent = mute ? 'Sound: off' : 'Sound: on'; }; label();
   $('sound').onclick = () => { mute = !mute; try { localStorage.setItem('climb-mute', mute ? '1' : '0'); } catch { } label(); };
+  const teachLabel = () => { $('teach').textContent = teach ? 'Tutorial: on' : 'Tutorial: off'; }; teachLabel();
+  $('teach').onclick = () => { teach = !teach; disk('climb-learned', !teach); teachLabel(); };
+  // full screen: hides the browser's bars, which matters most sideways. iPhones don't allow it, so the button hides there
+  const root = document.documentElement, canFull = !!(document.fullscreenEnabled && root.requestFullscreen);
+  $('full').hidden = !canFull; $('full').onclick = () => { const f = document.fullscreenElement ? document.exitFullscreen() : root.requestFullscreen({ navigationUI: 'hide' }); f?.catch?.(() => { }); };
+  document.addEventListener('fullscreenchange', () => { $('full').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; });
   document.body.classList.toggle('touch', touch);
+  for (const z of LEVEL.zones.slice(1)) { const i = document.createElement('i'); i.style.bottom = z.y / LEVEL.top * 100 + '%'; $('gauge').append(i); }
 
   // ---------- climbing with a friend ----------
   document.body.classList.toggle('web', canNet);
@@ -1193,7 +1728,7 @@ const NET = (() => {
       down() { set.them = theirDeaf = false; if (role === 'host') game.setLive(false); screen(); },
       bye() { left = true; link.close(); net = null; NET.store(sessionStorage, 'climb-room', null); NET.store(localStorage, 'climb-host', null); history.replaceState(null, '', location.pathname + location.search); $('count').textContent = ''; $('sig').hidden = true; pose(); $('gone').hidden = false; },
       gone() { // our own old link, and nobody is hosting it any more: take it over
-        const s = NET.store(localStorage, 'climb-host'); if (role === 'guest' && s?.room === room && !started) { leave(false); together('host', room, s); }
+        const s = NET.store(localStorage, 'climb-host'); if (role === 'guest' && s?.room === room && s.v === NET.BUILD && !started) { leave(false); together('host', room, s); }
       },
       msg(m) {
         if (m.k === 'f') { if (m.n < flagSeen) return; flagSeen = m.n; // may arrive out of order, and is repeated twice a second
@@ -1230,7 +1765,7 @@ const NET = (() => {
         if (role === 'host' && clock - lastSave > 1) save();
       },
     };
-    function save() { lastSave = clock; NET.store(sessionStorage, 'climb-room', { room, role }); if (role === 'host') NET.store(localStorage, 'climb-host', { room, S: started && game.phase === 'run' && !game.S.done ? game.S : null, phase: started && !game.S.done ? game.phase : 'warm' }); }
+    function save() { lastSave = clock; NET.store(sessionStorage, 'climb-room', { room, role }); if (role === 'host') NET.store(localStorage, 'climb-host', { v: NET.BUILD, room, S: started && game.phase === 'run' && !game.S.done ? game.S : null, phase: started && !game.S.done ? game.phase : 'warm' }); }
     history.replaceState(null, '', '#' + room); save(); awake(); $('gone').hidden = true;
     reset(); mode = 'lobby'; L.id = undefined; show('lobby'); setStep('opening'); $('invite').hidden = role !== 'host'; $('lobbyN').textContent = '';
     const share = async () => {
@@ -1244,18 +1779,18 @@ const NET = (() => {
   function rejoin() { // opened from an invite, or the phone reloaded the page
     if (!canNet) return; const room = location.hash.slice(1); if (!/^[a-z0-9]{10}$/.test(room)) return;
     const mine = NET.store(sessionStorage, 'climb-room'), s = NET.store(localStorage, 'climb-host');
-    if (mine?.room === room && mine.role === 'host') together('host', room, s?.room === room ? s : null); else together('guest', room);
+    if (mine?.room === room && mine.role === 'host') together('host', room, s?.room === room && s.v === NET.BUILD ? s : null); else together('guest', room);
   }
   addEventListener('hashchange', () => { if (!net) rejoin(); });
 
   function boot(d) {
     ART.build(); pose(); rejoin();
-    if (d?.S?.p && d.S.cr?.length === LEVEL.plats.length) { play(!!d.duo); reset(d.S); start = d.start; pause(); }
+    if (d?.S?.p && d.v === NET.BUILD) { play(!!d.duo); reset(d.S); start = d.start; pause(); }
     requestAnimationFrame(frame);
   }
-  window.claude?.hot?.snapshot?.(() => mode === 'play' || mode === 'pause' ? { S, duo, start } : {});
+  window.claude?.hot?.snapshot?.(() => mode === 'play' || mode === 'pause' ? { v: NET.BUILD, S, duo, start } : {});
   if (window.claude?.hot?.ready) window.claude.hot.ready(boot); else boot(window.claude?.hot?.data);
-  window.__game = { get S() { return S; }, get mode() { return mode; }, get net() { return net; }, get me() { return me; }, cam };
+  window.__game = { get S() { return S; }, get mode() { return mode; }, get net() { return net; }, get me() { return me; }, get tip() { return tip; }, cam };
 }
 </script>
 
